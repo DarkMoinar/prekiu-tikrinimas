@@ -439,7 +439,7 @@ function analyzeDesc(html, lg, type, qty, unlimited) {
     if (!R.headings.care && !R.careLoose) add('err', `Nėra „${d.care}:“`, 'Priežiūros kortelės puslapyje neatsiras.');
     else if (careOut.length < 4) add('warn', `„${d.care}:“ – tik ${pl(careOut.length, ['punktas', 'punktai', 'punktų'])}`, 'Rekomenduojama bent 4.');
     else if (!out.some(o => /Raktas|rakto|raktas/.test(o.t))) add('ok', `„${d.care}:“ – ${pl(careOut.length, ['punktas', 'punktai', 'punktų'])} su raktais`);
-    if (!R.facts.h) add('warn', `Nėra „${d.h}:“`, 'Faktų juostoje nebus aukščio.'); else if (!out.some(o => o.t.startsWith(`„${d.h}:`))) add('ok', `${d.h}: ${R.facts.h}`);
+    if (!R.facts.h) add('warn', `Nėra „${d.h}:“`, 'Aukštis paprastai būna 2-ojoje nuotraukoje su liniuote. Be jo faktų juostoje nebus aukščio.'); else if (!out.some(o => o.t.startsWith(`„${d.h}:`))) add('ok', `${d.h}: ${R.facts.h}`);
     if (!R.facts.pot) add('warn', `Nėra „${d.pot}:“`, 'Faktų juostoje nebus vazono.'); else if (!out.some(o => o.t.includes(`„${d.pot}:`))) add('ok', `${d.pot}: ${R.facts.pot}`);
     if (!R.headings.incl) add('warn', `Nėra „${d.incl}:“`, 'Pirkėjas nematys, kas siuntoje.');
     // vienetinis / serijinis
@@ -485,7 +485,7 @@ function analyzeDesc(html, lg, type, qty, unlimited) {
   if (type === 'tool' && R.headings.use && R.usePlain) add('err', `„${d.use}:“ punktai ne sąraše`, 'Kiekvieną punktą – atskiru sąrašo punktu (•).');
   if (type === 'care') {
     if (!R.facts.fit) add('warn', `Nėra „${d.fit}:“`, 'Faktų juostoje nebus, kam tinka.');
-    if (!R.facts.qty) add('warn', `Nėra „${d.qty}:“`, 'Faktų juostoje nebus kiekio (ml, g…).');
+    if (!R.facts.qty && !(R.incl && R.incl.length)) add('warn', `Nėra „${d.qty}:“`, 'Faktų juostoje nebus kiekio (ml, g…).');
     if (!R.headings.use) add('warn', `Nėra „${d.use}:“`, 'Naudojimo žingsniai – sąrašu po šia antrašte.');
     else if (R.usePlain) add('err', `„${d.use}:“ žingsniai ne sąraše`, 'Kiekvieną žingsnį – atskiru punktu (•).');
   }
@@ -841,6 +841,10 @@ function parseSuggest(html, st, type, name) {
     const ck2 = t.match(/^([^:]{2,30}):\s*(.+)$/);
     if (type === 'tree' && ck2 && careKeyOf(st, ck2[1]) >= 0) { cur = { k: careKeyOf(st, ck2[1]), v: [ck2[2]] }; M.care.push(cur); M.careLoose = true; return; }
     if (mode === 'x' && type === 'tree' && !/[.!?]$/.test(t) && t.split(/\s+/).length <= 9 && !M.inclLi) { M.incl.push(t); return; }
+    if (li) { const last = M.about[M.about.length - 1];
+      if (last && typeof last === 'object' && last.li) { last.items.push(t); return; }
+      if (typeof last === 'string' && /[?:]$/.test(last)) { M.about[M.about.length - 1] = { head: last, items: [t], li: true }; return; }
+      M.about.push({ head: null, items: [t], li: true }); return; }
     M.about.push(t); if (mode === 'x') M.late = true;
   });
   // pavadinimo eilutė pradžioje („Ficus Bonsai“) – išmetama, jei yra tikra įžanga
@@ -883,17 +887,18 @@ function mergeCare(items, st) { // [[k, tekstas]] be dublikatų, šablono tvarka
     for (;;) { // „… fördern Überwinterung: Ziemlich …“ → du punktai
       const m = v.match(/(?:^|[\s.;,])([A-ZĄČĘĖĮŠŲŪŽÄÖÜŁŚŹŻĆ][\p{L}]{3,20})\s*:\s+/u);
       if (!m || m.index < 10) break; const k2 = careKeyOf(st, m[1]); if (k2 < 0) break;
-      parts.push({ k, v: [v.slice(0, m.index + 1).trim().replace(/([^.!?])$/, '$1.')] }); v = v.slice(m.index + m[0].length); k = k2;
+      parts.push({ k, v: [v.slice(0, m.index + 1).trim().replace(/([^.!?])$/, '$1.')], li: c.li }); v = v.slice(m.index + m[0].length); k = k2;
     }
-    parts.push({ k, v: [v] });
+    parts.push({ k, v: [v], li: c.li });
   });
   parts.forEach(c => {
     let v = c.v.join(' ').replace(/\s+/g, ' ').trim(); if (!v) return;
     let k = c.k; if (k < 0) k = careClassify(st, v);
-    if (k < 0) { extra.push(v); return; }
-    out.set(k, out.has(k) ? (out.get(k).replace(/([^.!?])$/, '$1.') + ' ' + v) : v);
+    if (k < 0) { extra.push([v, !!c.li]); return; }
+    const cap = (z) => z.charAt(0).toLocaleUpperCase() + z.slice(1);
+    out.set(k, out.has(k) ? (out.get(k).replace(/([^.!?])$/, '$1.') + ' ' + cap(v)) : v);
   });
-  return [...out.entries()].sort((a, b) => a[0] - b[0]).concat(extra.map(v => [-1, v]));
+  return [...out.entries()].sort((a, b) => a[0] - b[0]).concat(extra.map(([v, li]) => [-1, v, li]));
 }
 
 function suggestDesc(html, st, type, o = {}) {
@@ -905,25 +910,35 @@ function suggestDesc(html, st, type, o = {}) {
   const code = nameCode(name);
   if (type === 'tree') {
     S.care = mergeCare(M.care, st);
-    S.extraCare = S.care.filter(c => c[0] < 0).map(c => c[1]); S.care = S.care.filter(c => c[0] >= 0);
+    S.extraCare = S.care.filter(c => c[0] < 0 && c[2]).map(c => c[1]);
+    S.care.filter(c => c[0] < 0 && !c[2]).forEach(c => S.about.push(c[1])); // reklaminis sakinys tarp priežiūros → į įžangos galą
+    S.care = S.care.filter(c => c[0] >= 0); const ownCare = S.care.slice(); let borrowed = false;
     const combo = genusCount(name) > 1;
     if (S.care.length < 3 || !S.about.length) {
       if (!combo && !o.pool && genusOf(name)) needPool = true;
       const dn = combo ? null : careDonor(o.pool, st, name, o.id);
-      if (dn && S.care.length < 3) { S.care = dn.care.filter(c => c[0] >= 0); notes.push(`Priežiūra paimta iš „${dn.p.name}“ – patikrinkite, ar tinka.`); }
+      if (dn && S.care.length < 3) { S.care = dn.care.filter(c => c[0] >= 0); borrowed = true; notes.push(`Priežiūra paimta iš „${dn.p.name}“ – patikrinkite, ar tinka.`); }
       if (dn && !S.about.length && dn.M.about.length) { S.about = dn.M.about.filter(a => typeof a === 'string').slice(0, 2); notes.push(`Įžanga paimta iš „${dn.p.name}“.`); }
       if (!dn && S.care.length < 3 && !combo) {
         const g = genusOf(name), lib = g && CARE_LIB[g] && CARE_LIB[g][st];
-        if (lib) { S.care = lib.map((v, i) => [CARE_LIB_KEYS[i], v]).filter(c => c[1]); notes.push('Priežiūra – iš bendro šios rūšies aprašo. Peržiūrėkite.'); }
+        if (lib) { S.care = lib.map((v, i) => [CARE_LIB_KEYS[i], v]).filter(c => c[1]); borrowed = true; notes.push('Priežiūra – iš bendro šios rūšies aprašo. Peržiūrėkite.'); }
+      }
+      if (borrowed && ownCare.length) { // savi punktai svarbesni už pasiskolintus
+        ownCare.forEach(([k, v]) => { const i = S.care.findIndex(c => c[0] === k); if (i >= 0) S.care[i] = [k, v]; else S.care.push([k, v]); });
+        S.care.sort((a, b) => a[0] - b[0]); notes.push(`Savi punktai (${ownCare.map(c => d.keys[c[0]]).join(', ')}) palikti iš šios prekės aprašymo.`);
       }
       if (S.care.length < 3) todo.push(combo ? `${d.care} – rinkinyje kelios rūšys, surašykite bendrą priežiūrą` : `${d.care} – bent 4 punktai`);
     }
     if (!S.about.length) todo.push('Įžanga – 1–3 pastraipos apie medelį');
-    S.h = M.h; if (!S.h) todo.push(`${d.h} – išmatuokite`);
+    S.h = M.h; if (!S.h) todo.push(`${d.h} – paimkite iš 2-osios nuotraukos (su liniuote); jei jos nėra – išmatuokite`);
     S.pot = M.pot; if (!S.pot && code && !combo) { S.pot = code + ' cm'; notes.push(`„${d.pot}“ – iš pavadinimo (P${code}).`); }
     if (!S.pot) todo.push(`${d.pot}`);
-    const tm = M.term.find(([a, b]) => `${a}–${b}` !== x.defTerm); S.term = tm ? x.term(tm[0], tm[1]) : null;
+    const defUp = +x.defTerm.split('–')[1], tm = M.term.find(([, b]) => +b >= defUp + 2); S.term = tm ? x.term(tm[0], tm[1]) : null; // 1–3 vietoj 1–2 – ne skirtumas
     S.incl = M.incl.filter(i => !DELIV.test(i));
+    if (!combo && / \+ /.test(name)) name.split(/\s\+\s/).slice(1).forEach(z => {
+      z = z.replace(/\b[A-Z]{1,3}\d{1,3}\b/g, '').replace(/\s+/g, ' ').trim(); const key = (z.split(' ').filter(w => w.length >= 4).pop() || '').slice(0, 5);
+      if (key && !S.incl.some(i => norm(i).includes(norm(key)))) { S.incl.push(z.charAt(0).toLocaleUpperCase() + z.slice(1)); notes.push(`„${z}“ įrašyta į „${d.incl}“ pagal pavadinimą.`); }
+    });
     if (!S.incl.length) todo.push(`${d.incl} – kas siuntoje (pvz., „${d.inclP[0]}“)`);
     S.uniq = M.uniq && (o.qty == null ? !o.unlimited : o.qty <= 1);
     S.imp = M.imp.concat(S.extraCare);
@@ -936,15 +951,22 @@ function suggestDesc(html, st, type, o = {}) {
       S.fit = M.fit; S.qty = M.qty; S.use = M.use;
       if (!S.qty) { const q = name.match(/(\d+(?:[.,]\d+)?)\s*(ml|l|g|kg)\b/i); if (q) { S.qty = normCm(q[1] + ' ' + q[2].toLowerCase(), d); notes.push(`„${d.qty}“ – iš pavadinimo.`); } }
       if (M.comp.length) S.about.push(`${x.comp}: ${M.comp.join(', ')}.`);
+      if (!S.use.length) { // savas naudojimo aprašas („Padėkite granules… Keiskite kas 4–6 savaites…“)
+        const ui = S.about.findIndex((a, i) => typeof a === 'string' && (((a.match(USE_VERBS[st]) || []).length >= 2) || (i > 0 && USE_START[st].test(a))));
+        if (ui >= 0) { S.use = splitSentences(S.about[ui]).map(z => z.trim()).filter(Boolean); S.about.splice(ui, 1); notes.push(`„${d.use}“ – iš šios prekės aprašymo pastraipos (perkelta sąrašu).`); }
+      }
       const kind = careKind(name), T = CARE_TXT[st];
       if (kind && T[kind]) {
         if (!S.fit) { const ln = low(name); S.fit = kind === 'soil' ? (/(spygliuo|iglast|nadel|konifer)/.test(ln) ? T.conif : /(lapuo|liściast|lisciast|laub)/.test(ln) ? T.decid : /kanuma/.test(ln) ? T.kanuma : /akadama/.test(ln) ? T.akadama : T.soil.fit) : T[kind].fit; S.libFit = true; }
         if (!S.use.length) { S.use = (kind === 'fert' && /biogold|granul|pellet/i.test(name + ' ' + (html || '')) ? T.fertSolid : T[kind]).use.slice(); S.libUse = true; }
         if (S.libFit || S.libUse) notes.push(`${[S.libFit ? d.fit : '', S.libUse ? d.use : ''].filter(Boolean).join(' ir ')} – iš bendro šios rūšies prekių aprašo. Peržiūrėkite.`);
       }
+      if (!S.qty) { const txt = S.about.filter(a => typeof a === 'string').join(' ') + ' ' + name, ls0 = name.match(/\(\s*(\d+(?:[.,]\d+)?(?:\s*,\s*\d+(?:[.,]\d+)?){2,})\s*\)/);
+        const nm = txt.match(/(\d+)\s*(ritinėl|ritini|rolek|rolki|rollen)/i), wm = txt.match(/(?:ritinys|rolka|rolle|po|je|à)\D{0,15}?(\d+)\s*g\b/i);
+        if (ls0 && nm && wm) { const v = ls0[1].split(/\s*,\s*/).map(z => z.replace('.', ',')), f = (z) => z.includes(',') ? z : z + ',0'; S.qty = T.rolls(+nm[1], wm[1], f(v[0]), f(v[v.length - 1])); notes.push(`„${d.qty}“ – iš aprašymo (ritinėlių skaičius ir svoris).`); } }
       if (!S.qty) { const ls = name.match(/\(\s*(\d+(?:[.,]\d+)?(?:\s*,\s*\d+(?:[.,]\d+)?){2,})\s*\)/); if (ls) { const v = ls[1].split(/\s*,\s*/).map(z => z.replace('.', ',')); S.qty = T.sets(v.length, v[0].includes(',') ? v[0] : v[0] + ',0', v[v.length - 1].includes(',') ? v[v.length - 1] : v[v.length - 1] + ',0'); notes.push(`${d.qty} – iš pavadinimo.`); } }
       if (!S.fit) todo.push(`${d.fit} – kam tinka (pvz., visiems bonsams)`);
-      if (!S.qty) todo.push(`${d.qty} – ml, l, g, kg arba m`);
+      if (!S.qty && !(S.incl || []).length) todo.push(`${d.qty} – ml, l, g, kg arba m`);
       if (!S.use.length) todo.push(`${d.use} – 2–3 žingsniai`);
     }
     if (type === 'pot' || type === 'tool' || type === 'other') {
@@ -994,7 +1016,7 @@ function renderSuggest(S, st, type) {
   const d = D[st], E = esc, p = [];
   const ul = (arr) => `<ul>${arr.map(i => `<li>${i}</li>`).join('')}</ul>`;
   S.about = S.about.map(a => typeof a === 'string' && a.split(/\s+/).length >= 3 && /[\p{L}\d)»“”]$/u.test(a) ? a + '.' : a);
-  S.about.forEach(a => { if (typeof a === 'string') p.push(`<p>${E(a)}</p>`); else if (a.items.length) p.push(`<p>${E(a.head)}</p>${ul(a.items.map(E))}`); else p.push(`<p>${E(a.head)}</p>`); });
+  S.about.forEach(a => { if (typeof a === 'string') p.push(`<p>${E(a)}</p>`); else if (a.items.length) p.push(`${a.head ? `<p>${E(a.head)}</p>` : ''}${ul(a.items.map(E))}`); else if (a.head) p.push(`<p>${E(a.head)}</p>`); });
   if (type === 'tree') {
     if (S.uniq) p.push(`<p>${E(d.uniq)}</p>`);
     if (S.care.length) p.push(`<p><strong>${E(d.care)}:</strong></p>${ul(S.care.map(([k, v]) => `<strong>${E(d.keys[k])}:</strong> ${E(v)}`))}`);
@@ -1058,7 +1080,7 @@ const CARE_TXT = {
     fertSolid: { use: ['Granules išdėliokite ant substrato paviršiaus, atokiau nuo kamieno.', 'Laistant maisto medžiagos išsiskiria palaipsniui – granules keiskite naujomis kas 4–6 savaites.', 'Tręškite nuo pavasario iki rudens, žiemą – ne.'] },
     soil: { fit: 'visiems bonsams', use: ['Persodinkite pavasarį, prieš medeliui pradedant augti.', 'Prieš naudojimą išsijokite dulkes.', 'Vazono dugne uždėkite tinkliuką, supilkite substratą, įsodinkite medelį ir gausiai palaistykite.'] },
     conif: 'spygliuočių bonsams (pušims, kadagiams ir kt.)', decid: 'lapuočių bonsams (klevams, guoboms ir kt.)', kanuma: 'azalijoms ir kitiems rūgščią dirvą mėgstantiems bonsams', akadama: 'visiems bonsams – vienas arba maišant su kitais substratais',
-    sets: (n, a, b) => `${n} storių (${a}–${b} mm)` },
+    sets: (n, a, b) => `${n} storių (${a}–${b} mm)`, rolls: (n, w, a, b) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ritinėlis' : (n % 10 >= 2 && (n % 100 < 10 || n % 100 > 20)) ? 'ritinėliai' : 'ritinėlių'} po ${w} g (${a}–${b} mm)` },
   pl: { wire: { fit: 'wszystkich bonsai – do formowania gałęzi i pnia', use: ['Wybierz drut o grubości około 1/3 grubości gałęzi.', 'Owijaj pod kątem około 45° od pnia w stronę końca gałęzi, nie zaciskając kory.', 'Po 2–3 miesiącach, gdy gałąź się utrwali, przetnij drut – nie odwijaj go.'] },
     mesh: { fit: 'wszystkich doniczek do bonsai', use: ['Wytnij kawałek nieco większy niż otwór w dnie doniczki.', 'Połóż go na otworze od środka i przymocuj haczykiem z drutu.', 'Na siatkę wsyp warstwę drenażu i podłoże.'] },
     sieve: { fit: 'przesiewania podłoża do bonsai przy przesadzaniu', use: ['Wsyp podłoże do sita i przesiej.', 'Najgrubszą frakcję użyj jako drenaż na dnie doniczki, średnią – jako główną warstwę.', 'Drobny pył wyrzuć – zatyka podłoże.'] },
@@ -1066,7 +1088,7 @@ const CARE_TXT = {
     fertSolid: { use: ['Rozłóż granulki na powierzchni podłoża, z dala od pnia.', 'Podczas podlewania składniki uwalniają się stopniowo – granulki wymieniaj co 4–6 tygodni.', 'Nawoź od wiosny do jesieni, zimą nie.'] },
     soil: { fit: 'wszystkich bonsai', use: ['Przesadzaj wiosną, zanim drzewko zacznie rosnąć.', 'Przed użyciem odsiej pył.', 'Na dnie doniczki połóż siatkę, wsyp podłoże, posadź drzewko i obficie podlej.'] },
     conif: 'bonsai iglastych (sosny, jałowce itp.)', decid: 'bonsai liściastych (klony, wiązy itp.)', kanuma: 'azalii i innych bonsai lubiących kwaśne podłoże', akadama: 'wszystkich bonsai – samodzielnie lub w mieszance',
-    sets: (n, a, b) => `${n} grubości (${a}–${b} mm)` },
+    sets: (n, a, b) => `${n} grubości (${a}–${b} mm)`, rolls: (n, w, a, b) => `${n} ${n === 1 ? 'rolka' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 > 20)) ? 'rolki' : 'rolek'} po ${w} g (${a}–${b} mm)` },
   de: { wire: { fit: 'alle Bonsai – zum Formen von Ästen und Stamm', use: ['Draht mit etwa einem Drittel der Aststärke wählen.', 'Im Winkel von etwa 45° vom Stamm zur Astspitze wickeln, ohne die Rinde einzuschnüren.', 'Nach 2–3 Monaten, wenn der Ast fixiert ist, den Draht abschneiden – nicht abwickeln.'] },
     mesh: { fit: 'alle Bonsai-Schalen', use: ['Ein Stück etwas größer als das Abzugsloch zuschneiden.', 'Von innen auf das Loch legen und mit einem Drahthaken fixieren.', 'Darauf Drainageschicht und Substrat füllen.'] },
     sieve: { fit: 'das Sieben von Bonsai-Substrat beim Umtopfen', use: ['Substrat ins Sieb geben und schütteln.', 'Die gröbste Fraktion als Drainage am Topfboden, die mittlere als Hauptschicht verwenden.', 'Feinen Staub entsorgen – er verdichtet das Substrat.'] },
@@ -1074,8 +1096,12 @@ const CARE_TXT = {
     fertSolid: { use: ['Die Pellets auf der Substratoberfläche verteilen, nicht direkt am Stamm.', 'Beim Gießen werden die Nährstoffe langsam freigesetzt – Pellets alle 4–6 Wochen erneuern.', 'Vom Frühjahr bis Herbst düngen, im Winter nicht.'] },
     soil: { fit: 'alle Bonsai', use: ['Im Frühjahr umtopfen, bevor der Baum austreibt.', 'Vor Gebrauch den Staub aussieben.', 'Gitter auf das Abzugsloch legen, Substrat einfüllen, Baum einsetzen und gründlich gießen.'] },
     conif: 'Nadelbaum-Bonsai (Kiefern, Wacholder usw.)', decid: 'Laubbaum-Bonsai (Ahorn, Ulmen usw.)', kanuma: 'Azaleen und andere Bonsai, die saures Substrat lieben', akadama: 'alle Bonsai – pur oder in Mischungen',
-    sets: (n, a, b) => `${n} Stärken (${a}–${b} mm)` },
+    sets: (n, a, b) => `${n} Stärken (${a}–${b} mm)`, rolls: (n, w, a, b) => `${n} ${n === 1 ? 'Rolle' : 'Rollen'} à ${w} g (${a}–${b} mm)` },
 };
+const USE_VERBS = { lt: /\b(padėkite|uždėkite|išdėliokite|išberkite|laistykite|keiskite|naudokite|įmaišykite|sumaišykite|vyniokite|tręškite|ištirpinkite|įpilkite|praskieskite|išsijokite|supilkite|užpilkite|įberkite)\b/gi,
+  pl: /\b(połóż|umieść|rozłóż|podlewaj|wymieniaj|stosuj|używaj|rozpuść|wymieszaj|owijaj|wsyp|dodaj|rozcieńcz)\b/gi,
+  de: /\b(legen sie|verteilen sie|gießen sie|wechseln sie|verwenden sie|ersetzen sie|mischen sie|wickeln sie|geben sie|lösen sie|dosieren sie|streuen sie)\b/gi };
+const USE_START = { lt: /^(padėkite|uždėkite|išdėliokite|išberkite|naudokite|ištirpinkite|praskieskite|įmaišykite)/i, pl: /^(połóż|umieść|rozłóż|stosuj|używaj|rozpuść|rozcieńcz)/i, de: /^(legen sie|verteilen sie|verwenden sie|lösen sie|geben sie)/i };
 function careKind(name) { const k = CARE_KIND.find(([, re]) => re.test(name || '')); return k ? k[0] : null; }
 // tekstas parašytas kita kalba (pvz., DE parduotuvėje lenkiškas aprašymas)
 function langOf(text) {
