@@ -245,10 +245,10 @@ const CATNAME = {
 // Antraštės, faktai ir raktai – kaip „Prekių įkėlimo gide“ (9 dalis)
 const D = {
   lt: { care: 'Priežiūra', incl: 'Į kainą įskaičiuota', imp: 'Svarbu žinoti', note: 'Pastaba', term: 'Pristatymo terminas', dims: 'Matmenys', use: 'Naudojimas',
-    h: 'Medelio aukštis', pot: 'Vazono ilgis', fit: 'Tinka', qty: 'Kiekis', mat: 'Medžiaga',
-    keys: ['Vieta','Šviesa','Laistymas','Dirvožemis','Tręšimas','Genėjimas','Persodinimas','Žiemojimas','Žydėjimas','Svarbu'],
-    keySyn: { 'apšvietimas':'Šviesa','saulė':'Šviesa','vanduo':'Laistymas','drėgmė':'Laistymas','substratas':'Dirvožemis','gruntas':'Dirvožemis','trąšos':'Tręšimas','formavimas':'Genėjimas','žiema':'Žiemojimas','temperatūra':'Žiemojimas','lapų kritimas':'Svarbu' },
-    headSyn: { 'priežiūros patarimai':'care','į kaina įskaičiuota':'incl','į kainą įeina':'incl','išorės matmenys':'dims','išorės matmentys':'dims','matmentys':'dims' },
+    h: 'Medelio aukštis', pot: 'Vazono ilgis', potAlt: { diam: 'Vazono skersmuo', size: 'Vazono dydis' }, fit: 'Tinka', qty: 'Kiekis', mat: 'Medžiaga',
+    keys: ['Vieta','Šviesa','Laistymas','Dirvožemis','Tręšimas','Genėjimas','Persodinimas','Žiemojimas','Žydėjimas','Svarbu','Temperatūra','Drėgmė'],
+    keySyn: { 'apšvietimas':'Šviesa','saulė':'Šviesa','vanduo':'Laistymas','oro drėgmė':'Drėgmė','substratas':'Dirvožemis','gruntas':'Dirvožemis','trąšos':'Tręšimas','formavimas':'Genėjimas','žiema':'Žiemojimas','lapų kritimas':'Svarbu' },
+    headSyn: { 'priežiūros patarimai':'care','į kaina įskaičiuota':'incl','į kainą įeina':'incl','išorės matmenys':'dims','vazono išorė':'dims','išorė':'dims','vazono matmenys':'dims','išorės matmentys':'dims','matmentys':'dims' },
     factSyn: { 'vazono dydis':'pot','vazono skersmuo':'pot','aukštis':'h' },
     dimK: [['ilg','Ilgis'],['plo','Plotis'],['plat','Plotis'],['auk','Aukštis'],['vazono auk','Aukštis'],['skers','Skersmuo'],['gyl','Gylis']],
     uniq: 'Bonsai yra unikalus ir atrodo lygiai taip, kaip nuotraukoje.', uniqRe: /unikalus ir atrodo|lygiai taip,? (pat,? )?kaip nuotrauk|(yra vienetinis|yra unikalus)[^.]{0,30}\.?\s*(gausite|atrodo)|gausite būtent/i,
@@ -256,9 +256,9 @@ const D = {
     delRe: /pristatym|kurjer|\d\s*[-–]\s*\d\s*d\.?\s*d\./i, decimal: ',', q: ['„', '“'],
     inclP: ['Bonsai medelis keramikiniame vazone', 'Bonsai medelis plastikiniame vazonėlyje', 'Lėkštutė'], loc: ['Lauko bonsai', 'Kambarinis bonsai', 'Bonsai'], flowerL: 'Žydintis', japanL: 'Iš Japonijos' },
   pl: { care: 'Pielęgnacja', incl: 'Cena obejmuje', imp: 'Warto wiedzieć', note: 'Uwaga', term: 'Czas dostawy', dims: 'Wymiary zewnętrzne', use: 'Stosowanie',
-    h: 'Wysokość drzewa', pot: 'Długość doniczki', fit: 'Odpowiednie dla', qty: 'Ilość', mat: 'Materiał',
-    keys: ['Stanowisko','Światło','Podlewanie','Podłoże','Nawożenie','Przycinanie','Przesadzanie','Zimowanie','Kwitnienie','Ważne'],
-    keySyn: { 'oświetlenie':'Światło','słońce':'Światło','światło słoneczne':'Światło','woda':'Podlewanie','wilgotność':'Podlewanie','zima':'Zimowanie','temperatura':'Zimowanie','opadanie liści':'Ważne','gleba':'Podłoże','substrat':'Podłoże' },
+    h: 'Wysokość drzewa', pot: 'Długość doniczki', potAlt: { diam: 'Średnica doniczki', size: 'Rozmiar doniczki' }, fit: 'Odpowiednie dla', qty: 'Ilość', mat: 'Materiał',
+    keys: ['Stanowisko','Światło','Podlewanie','Podłoże','Nawożenie','Przycinanie','Przesadzanie','Zimowanie','Kwitnienie','Ważne','Temperatura','Wilgotność'],
+    keySyn: { 'oświetlenie':'Światło','słońce':'Światło','światło słoneczne':'Światło','woda':'Podlewanie','wilgotność powietrza':'Wilgotność','zima':'Zimowanie','opadanie liści':'Ważne','gleba':'Podłoże','substrat':'Podłoże' },
     headSyn: { 'wskazówki dotyczące pielęgnacji':'care','cena zawiera':'incl','w cenie zawarte':'incl','w cenie':'incl','wymiary':'dims','sposób użycia':'use','szczegóły produktu':'skip' },
     factSyn: { 'wysokość drzewka':'h','rozmiar doniczki':'pot','długość doniczki':'pot' },
     dimK: [['dług','Długość'],['szer','Szerokość'],['wys','Wysokość'],['śred','Średnica'],['sred','Średnica'],['głęb','Głębokość']],
@@ -267,9 +267,9 @@ const D = {
     delRe: /dostaw|kurier|wysyłk/i, decimal: ',', q: ['„', '”'],
     inclP: ['Drzewko bonsai w doniczce ceramicznej', 'Drzewko bonsai w doniczce plastikowej', 'Podstawka'], loc: ['Bonsai na zewnątrz', 'Bonsai do wnętrz', 'Bonsai'], flowerL: 'Kwitnące', japanL: 'Z Japonii' },
   de: { care: 'Pflege', incl: 'Der Preis beinhaltet', imp: 'Gut zu wissen', note: 'Hinweis', term: 'Lieferzeit', dims: 'Außenmaße', use: 'Anwendung',
-    h: 'Baumhöhe', pot: 'Topflänge', fit: 'Geeignet für', qty: 'Menge', mat: 'Material',
-    keys: ['Standort','Licht','Bewässerung','Boden','Düngung','Schnitt','Umtopfen','Überwinterung','Blüte','Wichtig'],
-    keySyn: { 'gießen':'Bewässerung','luftfeuchtigkeit':'Bewässerung','substrat':'Boden','erde':'Boden','düngen':'Düngung','schneiden':'Schnitt','rückschnitt':'Schnitt','winterpflege':'Überwinterung','temperatur':'Überwinterung','besonderheit':'Wichtig' },
+    h: 'Baumhöhe', pot: 'Topflänge', potAlt: { diam: 'Topfdurchmesser', size: 'Topfgröße' }, fit: 'Geeignet für', qty: 'Menge', mat: 'Material',
+    keys: ['Standort','Licht','Bewässerung','Boden','Düngung','Schnitt','Umtopfen','Überwinterung','Blüte','Wichtig','Temperatur','Luftfeuchtigkeit'],
+    keySyn: { 'gießen':'Bewässerung','substrat':'Boden','erde':'Boden','düngen':'Düngung','schneiden':'Schnitt','rückschnitt':'Schnitt','winterpflege':'Überwinterung','besonderheit':'Wichtig' },
     headSyn: { 'pflegehinweise':'care','im preis enthalten':'incl','im preis inbegriffen':'incl','maße':'dims','produktdetails':'skip' },
     factSyn: { 'höhe':'h','topfgröße':'pot','topfdurchmesser':'pot' },
     dimK: [['läng','Länge'],['lang','Länge'],['breit','Breite'],['höh','Höhe'],['topfhöh','Höhe'],['durchm','Durchmesser'],['tief','Tiefe']],
@@ -338,6 +338,7 @@ function factMatch(d, text) {
   const m = text.match(/^([^:]{2,40}?)\s*:\s*(.+)$/); if (!m) return null;
   const k = norm(m[1]);
   for (const f of ['h', 'pot', 'term', 'fit', 'qty', 'mat']) if (k === norm(d[f])) return { f, v: m[2], syn: m[1].trim() !== d[f], raw: m[1] };
+  for (const a in (d.potAlt || {})) if (k === norm(d.potAlt[a])) return { f: 'pot', v: m[2], syn: m[1].trim() !== d.potAlt[a], raw: m[1], alt: a };
   const fs = nmap(d.factSyn); if (fs[k]) return { f: fs[k], v: m[2], syn: true, raw: m[1] };
   return null;
 }
@@ -352,6 +353,22 @@ function dimKey(d, raw) {
 // „Maksimalus plotis tarp ašmenų atidarius“ – žodžiai, kurie keičia matmens prasmę → paliekam visą pavadinimą
 const DIM_QUAL = /(maksimal|minimal|\btarp\b|atidar|asmen|gelezt|rankeno|pjovim|darbin|miedzy|otwar|ostrz|rekojes|ciecia|robocz|\bmax|maxim|minim|zwischen|offn|klinge|schneid|griff|arbeits)/;
 function dimQualified(d, lab) { const t = norm(lab); return !/,/.test(lab) && DIM_QUAL.test(t); }
+// priežiūros punktų rodymo tvarka (indeksai d.keys): Vieta, Šviesa, Temperatūra, Laistymas, Drėgmė, Dirvožemis, Tręšimas, Genėjimas, Persodinimas, Žiemojimas, Žydėjimas, Svarbu
+const CARE_ORDER = [0, 1, 10, 2, 11, 3, 4, 5, 6, 7, 8, 9];
+const careRank = (k) => { const i = CARE_ORDER.indexOf(k); return i < 0 ? 99 : i; };
+// Guobos: kininė (Chinese elm) ir japoninė (Zelkova) – skirtingi medžiai. Kuri – lemia pavadinimas.
+const ELM = {
+  lt: { cn: /(kin(?:in|išk)\p{L}*\)?\s+guob|kinų\s+guob|chinese\s+elm)/iu, jp: /(japon(?:in|išk|ų)\p{L}*\s*(?:\([^)]{0,20}\)\s*)?guob|zelkov|keyaki|\bnire\b)/iu, w: ['kininė', 'japoninė'] },
+  pl: { cn: /(wiąz\p{L}*\s+chińsk|chińsk\p{L}*\s+wiąz|chinese\s+elm)/iu, jp: /(wiąz\p{L}*\s+japońsk|japońsk\p{L}*\s+wiąz|zelko[vw]|keyaki|\bnire\b)/iu, w: ['wiąz chiński', 'wiąz japoński'] },
+  de: { cn: /(chinesisch\p{L}*\s+ulme|chinese\s+elm)/iu, jp: /(japanisch\p{L}*\s+ulme|zelkov|keyaki|\bnire\b)/iu, w: ['Chinesische Ulme', 'Japanische Ulme'] },
+};
+function elmOfName(n, st) {
+  const t = String(n || ''), R = ELM[st] || ELM.lt;
+  const jp = R.jp.test(t) || (/(japon|japoń|japanisch)/i.test(t) && /(guob|wiąz|ulme|elm)/i.test(t));
+  const cn = !jp && (R.cn.test(t) || (/(kinin|kinišk|chińsk|chinesisch|chinese)/i.test(t) && /(guob|wiąz|ulme|elm)/i.test(t)));
+  return jp ? 'jp' : cn ? 'cn' : null;
+}
+function elmInText(txt, st) { const R = ELM[st] || ELM.lt, o = new Set(); if (R.cn.test(txt)) o.add('cn'); if (R.jp.test(txt)) o.add('jp'); return o; }
 function analyzeDesc(html, lg, type, qty, unlimited) {
   const d = D[lg], L = toLines(html), out = [], add = (lvl, t, s) => out.push({ area: 'General → Aprašymas', lvl, t, s });
   const R = { about: [], care: [], facts: {}, incl: [], imp: [], lost: [], dims: [], use: [], uniq: false, disc: null, note: null, delivery: [], headings: {}, careLoose: false };
@@ -383,7 +400,8 @@ function analyzeDesc(html, lg, type, qty, unlimited) {
       if (['h', 'pot'].includes(fm.f) && type !== 'tree' && mode === 'dims') { /* vazono aukštis matmenyse */ }
       else {
         R.facts[fm.f] = normCm(fm.v, d);
-        if (fm.syn) add('err', `„${fm.raw}:“ → rašykite „${d[fm.f]}:“`, 'Kodas atpažįsta tik tikslų žodį.');
+        if (fm.f === 'pot') R.facts.potLab = fm.alt || 'len';
+        if (fm.syn) add('err', `„${fm.raw}:“ → rašykite „${fm.alt ? d.potAlt[fm.alt] : d[fm.f]}:“`, 'Kodas atpažįsta tik tikslų žodį.');
         if (li) add('err', `„${d[fm.f]}:“ parašyta sąraše`, 'Faktai – atskiromis eilutėmis, ne su taškeliu.');
         if (['h', 'pot'].includes(fm.f) && normCm(fm.v, d) !== fm.v.trim()) add('warn', `„${d[fm.f]}: ${fm.v}“ → „${normCm(fm.v, d)}“`, 'Skaičius, tarpas, cm; intervalas su brūkšniu „–“.');
         if (['h', 'pot'].includes(fm.f)) mode = 'x';
@@ -510,7 +528,7 @@ function fixedHtml(R, lg, type, qty) {
   const keepUniq = type === 'tree' && R.uniq && (qty == null || qty <= 1);
   if (keepUniq) p.push(`<p>${E(d.uniq)}</p>`);
   if (type === 'tree' && R.careOut.length) p.push(`<p><strong>${E(d.care)}:</strong></p><ul>${R.careOut.map(([k, v]) => `<li>${k ? `<strong>${E(k)}:</strong> ` : ''}${E(v.charAt(0).toLocaleLowerCase('lt') === v.charAt(0) || !k ? v : v)}</li>`).join('')}</ul>`);
-  if (type === 'tree') { if (R.facts.h) p.push(`<p>${E(d.h)}: ${E(R.facts.h)}</p>`); if (R.facts.pot) p.push(`<p>${E(d.pot)}: ${E(R.facts.pot)}</p>`); }
+  if (type === 'tree') { if (R.facts.h) p.push(`<p>${E(d.h)}: ${E(R.facts.h)}</p>`); if (R.facts.pot) p.push(`<p>${E(R.facts.potLab && R.facts.potLab !== 'len' ? d.potAlt[R.facts.potLab] : d.pot)}: ${E(R.facts.pot)}</p>`); }
   if ((type === 'pot' || type === 'tool') && (R.dimsFound || []).length) p.push(`<p><strong>${E(d.dims)}:</strong></p><ul>${R.dimsFound.map(f => `<li><strong>${E(f[0])}:</strong> ${E(f[1])}</li>`).join('')}</ul>`);
   if (type === 'tool' && R.facts.mat) p.push(`<p>${E(d.mat)}: ${E(R.facts.mat)}</p>`);
   if (type === 'tool' && R.use.length) p.push(`<p><strong>${E(d.use)}:</strong></p><ul>${R.use.map(u => `<li>${E(u)}</li>`).join('')}</ul>`);
@@ -577,6 +595,9 @@ function analyzeProduct(p, st, cats, rel) {
   let R = null;
   if (['tree', 'pot', 'care', 'tool'].includes(type)) { R = analyzeDesc(p.description, st, type, p.unlimited ? null : p.quantity, p.unlimited); out.push(...R.issues); }
   else if (type === 'other') add(AREAS[5], 'info', 'Kitas priedas', `1–2 sakiniai, kas tai; matmenys – po „${d.dims}:“ sąrašu.`);
+  { const eo = elmOfName(n, st), et = elmInText(toLines(p.description || '').join(' '), st), W = (ELM[st] || ELM.lt).w, nm = (k) => k === 'jp' ? 'japoninė' : 'kininė';
+    if (eo && et.has(eo === 'jp' ? 'cn' : 'jp')) add(AREAS[5], 'err', `Pavadinime – ${nm(eo)} guoba, o aprašyme parašyta ${nm(eo === 'jp' ? 'cn' : 'jp')}`, `Tai skirtingi medžiai. Aprašyme rašykite tą pačią, kuri pavadinime${st !== 'lt' ? ` („${W[eo === 'jp' ? 1 : 0]}“)` : ''}.`);
+    else if (!eo && et.size === 2) add(AREAS[5], 'err', 'Aprašyme sumaišyta kininė ir japoninė guoba', 'Tai skirtingi medžiai – palikite tik vieną.'); }
   // kategorijos
   const enabled = new Set(cats.map(x => x.id));
   const off = [...c].filter(x => !enabled.has(x));
@@ -635,7 +656,7 @@ const SX = {
     careHead: ['priežiūra', 'priežiūros patarimai', 'priežiūros instrukcija', 'priežiūros rekomendacijos', 'auginimo patarimai'],
     impHead: ['patarimai', 'svarbu', 'pastabos', 'įdomu', 'įdomūs faktai'], inclHead: ['komplekte', 'komplektacija', 'rinkinyje', 'pakuotėje'],
     useHead: ['naudojimas', 'naudojimo instrukcija', 'kaip naudoti'], listHead: ['privalumai', 'savybės', 'pagrindinės savybės'],
-    careSyn: { 'vieta': 0, 'buvimo vieta': 0, 'šviesa': 1, 'apšvietimas': 1, 'saulė': 1, 'laistymas': 2, 'vanduo': 2, 'drėgmė': 2, 'oro drėgmė': 2, 'dirvožemis': 3, 'substratas': 3, 'gruntas': 3, 'žemė': 3, 'tręšimas': 4, 'trąšos': 4, 'genėjimas': 5, 'formavimas': 5, 'karpymas': 5, 'genėjimas ir formavimas': 5, 'persodinimas': 6, 'žiemojimas': 7, 'žiema': 7, 'temperatūra': 7, 'žydėjimas': 8, 'žiedai': 8, 'svarbu': 9, 'lapų kritimas': 9, 'laistyti': 2, 'tręšti': 4, 'genėti': 5, 'persodinti': 6, 'žiemoti': 7, 'priežiūra žiemą': 7, 'žiemos priežiūra': 7 },
+    careSyn: { 'vieta': 0, 'buvimo vieta': 0, 'šviesa': 1, 'apšvietimas': 1, 'saulė': 1, 'laistymas': 2, 'vanduo': 2, 'drėgmė': 11, 'oro drėgmė': 11, 'dirvožemis': 3, 'substratas': 3, 'gruntas': 3, 'žemė': 3, 'tręšimas': 4, 'trąšos': 4, 'genėjimas': 5, 'formavimas': 5, 'karpymas': 5, 'genėjimas ir formavimas': 5, 'persodinimas': 6, 'žiemojimas': 7, 'žiema': 7, 'temperatūra': 10, 'žydėjimas': 8, 'žiedai': 8, 'svarbu': 9, 'lapų kritimas': 9, 'laistyti': 2, 'tręšti': 4, 'genėti': 5, 'persodinti': 6, 'žiemoti': 7, 'priežiūra žiemą': 7, 'žiemos priežiūra': 7 },
     kw: [['lauke', 'viduje', 'patalp', 'balkon', 'teras', 'vieta'], ['šviesa', 'šviesi', 'saul', 'pavės'], ['laisty', 'drėgn', 'vanden', 'išdžiū', 'perlaist'], ['substrat', 'grunt', 'dirvožem', 'akadam'], ['trąš', 'tręš'], ['genė', 'karpy', 'trumpin', 'formav', 'ūgl'], ['persodin'], ['žiem', 'šalč', 'šaln'], ['žyd', 'žied'], []],
     defTerm: '1–2', term: (a, b) => `${a}–${b} d. d.`, comp: 'Sudėtis', withPot: 'su vazonu',
     saucerRe: /lėkštut|lėkštel/i, saucerWith: /(su|\+)\s*lėkšt/i, saucerItem: 'Lėkštutė',
@@ -650,7 +671,7 @@ const SX = {
     careHead: ['pielęgnacja', 'wskazówki pielęgnacyjne', 'wskazówki dotyczące pielęgnacji', 'podstawowe zasady pielęgnacji', 'zasady pielęgnacji', 'jak dbać'],
     impHead: ['ważne', 'wskazówki', 'typowe problemy', 'problemy', 'ciekawostki', 'dobrze wiedzieć'], inclHead: ['w zestawie', 'zestaw zawiera', 'w komplecie'],
     useHead: ['stosowanie', 'sposób użycia', 'zastosowanie', 'jak stosować'], listHead: ['zalety', 'cechy', 'główne cechy', 'najważniejsze cechy'],
-    careSyn: { 'stanowisko': 0, 'miejsce': 0, 'lokalizacja': 0, 'światło': 1, 'oświetlenie': 1, 'słońce': 1, 'światło słoneczne': 1, 'podlewanie': 2, 'woda': 2, 'wilgotność': 2, 'podłoże': 3, 'gleba': 3, 'ziemia': 3, 'substrat': 3, 'nawożenie': 4, 'nawóz': 4, 'nawozy': 4, 'przycinanie': 5, 'cięcie': 5, 'formowanie': 5, 'przycinanie i formowanie': 5, 'przesadzanie': 6, 'zimowanie': 7, 'zima': 7, 'zimą': 7, 'temperatura': 7, 'temperatura i wilgotność': 7, 'kwitnienie': 8, 'kwiaty': 8, 'ważne': 9, 'opadanie liści': 9, 'podlewać': 2, 'nawozić': 4, 'przycinać': 5, 'przesadzać': 6, 'zimowanie roślin': 7 },
+    careSyn: { 'stanowisko': 0, 'miejsce': 0, 'lokalizacja': 0, 'światło': 1, 'oświetlenie': 1, 'słońce': 1, 'światło słoneczne': 1, 'podlewanie': 2, 'woda': 2, 'wilgotność': 11, 'podłoże': 3, 'gleba': 3, 'ziemia': 3, 'substrat': 3, 'nawożenie': 4, 'nawóz': 4, 'nawozy': 4, 'przycinanie': 5, 'cięcie': 5, 'formowanie': 5, 'przycinanie i formowanie': 5, 'przesadzanie': 6, 'zimowanie': 7, 'zima': 7, 'zimą': 7, 'temperatura': 10, 'temperatura i wilgotność': 10, 'kwitnienie': 8, 'kwiaty': 8, 'ważne': 9, 'opadanie liści': 9, 'podlewać': 2, 'nawozić': 4, 'przycinać': 5, 'przesadzać': 6, 'zimowanie roślin': 7 },
     kw: [['na zewnątrz', 'w domu', 'stanowisk', 'balkon', 'taras', 'ogrod'], ['światł', 'słońc', 'półcie', 'jasn'], ['podlew', 'wilgotn', 'wod', 'przesusz'], ['podłoż', 'gleb', 'substrat', 'akadam'], ['nawoz', 'nawóz', 'nawoż'], ['przycin', 'cięci', 'skraca', 'uszczyk', 'pęd'], ['przesadz'], ['zim', 'mróz', 'mroz'], ['kwit', 'kwiat'], []],
     defTerm: '3–4', term: (a, b) => `${a}–${b} dni`, comp: 'Skład', withPot: 'z doniczką',
     saucerRe: /podstawk|podstawek|talerz/i, saucerWith: /(z|\+)\s*podstawk/i, saucerItem: 'Podstawka',
@@ -665,7 +686,7 @@ const SX = {
     careHead: ['pflege', 'pflegehinweise', 'pflegetipps', 'pflegeanleitung', 'pflegeanweisungen', 'so pflegen sie'],
     impHead: ['tipps', 'tipp', 'wichtig', 'hinweise', 'besonderheiten', 'gut zu wissen', 'wissenswertes'], inclHead: ['lieferumfang', 'im set enthalten', 'set enthält', 'inhalt'],
     useHead: ['anwendung', 'gebrauchsanweisung', 'verwendung', 'so wird es angewendet'], listHead: ['hauptmerkmale', 'merkmale', 'vorteile', 'eigenschaften'],
-    careSyn: { 'standort': 0, 'platz': 0, 'licht': 1, 'sonne': 1, 'sonnenlicht': 1, 'beleuchtung': 1, 'bewässerung': 2, 'gießen': 2, 'wasser': 2, 'luftfeuchtigkeit': 2, 'boden': 3, 'erde': 3, 'substrat': 3, 'düngung': 4, 'düngen': 4, 'dünger': 4, 'schnitt': 5, 'schneiden': 5, 'beschneiden': 5, 'rückschnitt': 5, 'formschnitt': 5, 'umtopfen': 6, 'überwinterung': 7, 'winterpflege': 7, 'winter': 7, 'temperatur': 7, 'blüte': 8, 'wichtig': 9, 'besonderheit': 9, 'laubfall': 9, 'blattfall': 9, 'überwintern': 7, 'überwinterung im freien': 7, 'standort und licht': 0, 'licht und standort': 1 },
+    careSyn: { 'standort': 0, 'platz': 0, 'licht': 1, 'sonne': 1, 'sonnenlicht': 1, 'beleuchtung': 1, 'bewässerung': 2, 'gießen': 2, 'wasser': 2, 'luftfeuchtigkeit': 11, 'boden': 3, 'erde': 3, 'substrat': 3, 'düngung': 4, 'düngen': 4, 'dünger': 4, 'schnitt': 5, 'schneiden': 5, 'beschneiden': 5, 'rückschnitt': 5, 'formschnitt': 5, 'umtopfen': 6, 'überwinterung': 7, 'winterpflege': 7, 'winter': 7, 'temperatur': 10, 'blüte': 8, 'wichtig': 9, 'besonderheit': 9, 'laubfall': 9, 'blattfall': 9, 'überwintern': 7, 'überwinterung im freien': 7, 'standort und licht': 0, 'licht und standort': 1 },
     kw: [['im freien', 'draußen', 'balkon', 'terrasse', 'garten', 'drinnen', 'zimmer'], ['licht', 'sonne', 'halbschatt', 'hell'], ['gieß', 'feucht', 'wasser', 'austrock', 'wässer'], ['substrat', 'erde', 'boden', 'akadama'], ['dünge', 'dünger'], ['schneid', 'schnitt', 'kürz', 'trieb', 'kneif'], ['umtopf'], ['winter', 'frost'], ['blüt', 'blüh'], []],
     defTerm: '3–4', term: (a, b) => `${a}–${b} Tage`, comp: 'Zusammensetzung', withPot: 'mit Topf',
     saucerRe: /untersetzer|unterteller|tablett/i, saucerWith: /(mit|\+)\s*(untersetzer|unterteller)/i, saucerItem: 'Untersetzer',
@@ -679,7 +700,8 @@ const SX = {
 };
 // Gentys: tos pačios rūšies prekėse ieškome priežiūros šablono. Specifinės – pirmiau.
 const GENERA = [
-  ['ficus_carica', ['carica', 'paprastoji figa', 'figowiec', 'gemeiner ficus']], ['zelkova', ['zelkov', 'nire']],
+  ['ficus_carica', ['carica', 'paprastoji figa', 'figowiec', 'gemeiner ficus']], ['zelkova', ['zelkov', 'zelkow', 'nire', 'keyaki']],
+  ['ulmus_jp', ['japoniška guob', 'japoniškos guob', 'japoninė guob', 'japoninės guob', 'japonų guob', 'wiąz japoński', 'japoński wiąz', 'wiązu japońskiego', 'japanische ulme', 'japanischen ulme']],
   ['ulmus', ['ulmus', 'guob', 'chinese elm', 'wiąz', 'wiaz', 'ulme']], ['acer_trident', ['buergerian', 'trident', 'triskiaut', 'dreispitz', 'dreikant']],
   ['acer', ['acer', 'klev', 'klon', 'ahorn']], ['ficus', ['ficus', 'fikus']], ['carmona', ['carmona', 'arbatmed', 'herbacian', 'teebaum']],
   ['pinus_thunbergii', ['juodoji pušis', 'czarna', 'schwarzkiefer', 'thunberg', 'tumberg']], ['pinus', ['pušis', 'pusis', 'pinus', 'sosna', 'kiefer']],
@@ -695,7 +717,7 @@ const GENERA = [
   ['pseudolarix', ['pseudolarix', 'maumed', 'modrzew', 'lärche']], ['xanthoxylum', ['xanthoxylum', 'pipirmed', 'pieprz', 'pfeffer']],
 ];
 const genusOf = (name) => { const t = ' ' + low(name || '') + ' '; const hits = GENERA.filter(([, kw]) => kw.some(k => t.includes(k))); return hits.length ? hits[0][0] : null; };
-const genusCount = (name) => { const t = ' ' + low(name || '') + ' '; return new Set(GENERA.filter(([, kw]) => kw.some(k => t.includes(k))).map(g => g[0].split('_')[0])).size; };
+const genusCount = (name) => { const t = ' ' + low(name || '') + ' '; const s = new Set(GENERA.filter(([, kw]) => kw.some(k => t.includes(k))).map(g => g[0].split('_')[0])); if (s.has('zelkova')) s.delete('ulmus'); return s.size; };
 
 function careKeyOf(st, raw) {
   const k = low(String(raw).replace(/^\d+[.)]\s*/, '').replace(/[:：]\s*$/, '').replace(EMOJI_G, '').trim());
@@ -726,8 +748,9 @@ function dimParse(st, t, type) { // „Ilgis: 24 cm“, „Długość 24,5 cm“
   if (!m || /^\d/.test(m[1])) return null;
   const lab = m[1].replace(/[:\s]+$/, '');
   if (lab.split(/\s+/).length > 6) return null;
-  const k = dimKey(d, lab) || (/(dyd|size|rozmiar|größe)/i.test(lab) && type !== 'pot' ? d.dimK[0][1] : null);
+  const k = dimKey(d, lab) || (/(dyd|size|rozmiar|größe)/i.test(lab) && type !== 'pot' ? ({ lt: 'Dydis', pl: 'Rozmiar', de: 'Größe' })[st] : null);
   if (!k) return null;
+  if (/^(Dydis|Rozmiar|Größe)$/.test(k)) return { k, v: normCm(m[2].replace(/\.$/, ''), d), lab, other: true };
   const v = normCm(m[2].replace(/\.$/, ''), d);
   if (dimQualified(d, lab)) return { k: lab.charAt(0).toLocaleUpperCase() + lab.slice(1), v, lab, other: true };
   return { k, v, lab, bottom: /(apač|dołu|dolu|unten|boden)/i.test(lab), inner: /(vidaus|wewn|innen)/i.test(lab) };
@@ -779,7 +802,9 @@ function parseSuggest(html, st, type, name) {
     // faktai
     const fm = factMatch(d, t);
     if (fm && (type === 'tree' || !['h', 'pot'].includes(fm.f))) {
-      if (fm.f === 'h' || fm.f === 'pot') { M[fm.f] = normCm(fm.v, d); if (mode === 'care' || mode === 'about') mode = 'x'; cur = null; return; }
+      if (fm.f === 'h' || fm.f === 'pot') { M[fm.f] = normCm(fm.v, d);
+        if (fm.f === 'pot') { const rk = norm(fm.raw); M.potLab = fm.alt || (/(skers|sredn|durchm)/.test(rk) ? 'diam' : /(dyd|rozmiar|grosse|größe)/.test(rk) ? 'size' : 'len'); }
+        if (mode === 'care' || mode === 'about') mode = 'x'; cur = null; return; }
       if (fm.f === 'term') { const m = fm.v.match(/(\d)\s*[-–]\s*(\d)/); if (m) M.term.push([m[1], m[2]]); return; }
       M[fm.f] = normCm(fm.v, d); return;
     }
@@ -787,21 +812,21 @@ function parseSuggest(html, st, type, name) {
       const kv = t.match(/^([^:]{2,60}?)\s*:?\s+(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*cm)\.?$/i) || t.match(/^([^:]{2,60}?)\s*:\s*(.+cm)\.?$/i);
       if (kv) {
         const k = low(kv[1]);
-        if (/(vazon|doniczk|topf|schale|schalen)/.test(k) && /(ilg|dyd|skers|dług|rozmiar|średn|läng|größe|durchm|länge)/.test(k)) { M.pot = normCm(kv[2], d); mode = 'x'; return; }
-        if (/(aukšt|aukst|wysoko|höhe|hohe)/.test(k)) { M.h = normCm(kv[2], d) + (/(su vazon|nuo vazon|z doniczk|od dna|od doniczk|mit t[öo]pf|vom topfboden|ab topf)/.test(k) ? ` (${x.withPot})` : ''); mode = 'x'; return; }
+        if (/(vazon|puod|doniczk|topf|schale|schalen)/.test(k) && /(ilg|dyd|skers|dług|rozmiar|średn|läng|größe|durchm|länge)/.test(k)) { M.pot = normCm(kv[2], d); M.potLab = /(skers|średn|sredn|durchm)/.test(k) ? 'diam' : /(dyd|rozmiar|größe|grosse)/.test(k) ? 'size' : 'len'; mode = 'x'; return; }
+        if (/(aukšt|aukst|wysoko|höhe|hohe)/.test(k) && !/(vazono aukšt|vazono aukst|puodo aukšt|wysokość doniczki|wysokosc doniczki|topfhöhe|höhe des topf)/.test(k)) { M.h = normCm(kv[2], d) + (/(su vazon|nuo vazon|z doniczk|od dna|od doniczk|mit t[öo]pf|vom topfboden|ab topf)/.test(k) ? ` (${x.withPot})` : ''); mode = 'x'; return; }
       }
       const pd = t.match(/(durchmesser des topfes|topfdurchmesser|średnica doniczki|vazono skersmuo)\D{0,15}(\d+(?:[.,]\d+)?)\s*cm/i);
-      if (pd) { M.pot = normCm(pd[2] + ' cm', d); return; }
+      if (pd) { M.pot = normCm(pd[2] + ' cm', d); M.potLab = 'diam'; return; }
       if (idx < 3 && t.split(/\s+/).length <= 9 && /Ø/.test(t)) { // „Japońska biała sosna 20Ø 45-50 cm“
         const pm = t.match(/(\d{2,3})\s*Ø|Ø\s*(\d{2,3})/); const hm = t.replace(/(\d{2,3})\s*Ø|Ø\s*(\d{2,3})/, '').match(/(\d{2,3}\s*[-–]\s*\d{2,3}|\d{2,3})\s*cm/);
-        if (pm && !M.pot) M.pot = (pm[1] || pm[2]) + ' cm'; if (hm && !M.h) M.h = normCm(hm[1] + ' cm', d); M.dropped.push(t); return;
+        if (pm && !M.pot) { M.pot = (pm[1] || pm[2]) + ' cm'; M.potLab = 'diam'; } if (hm && !M.h) M.h = normCm(hm[1] + ' cm', d); M.dropped.push(t); return;
       }
     }
     // vienetinis / įspėjimas / pastaba
     const nm = t.match(new RegExp('^' + reEsc(d.note) + '\\s*:\\s*(.+)$', 'i'));
     if (nm) { M.note = nm[1]; return; }
     if (d.uniqRe.test(t)) { M.uniq = true; M.uniqLine = t; return; }
-    if (mode !== 'incl' && !M.disc && d.discRe.test(t) && t.length < 900 && !(x.seasonRe.test(t) && !/(šak|gałęz|äst|form)/i.test(t))) { M.disc = t; return; }
+    if (mode !== 'incl' && mode !== 'imp' && mode !== 'after' && !M.disc && d.discRe.test(t) && t.length < 900 && !(x.seasonRe.test(t) && !/(šak|gałęz|äst|form)/i.test(t))) { M.disc = t; return; }
     if (type === 'tree' && t.length < 90 && x.winterLeaf.test(t) && mode !== 'care') { M.imp.unshift(t); M.moved.push(t); return; }
     // sudėtis („50% - Akadama“)
     const cp = t.match(/^(\d{1,3})\s*%\s*[-–:]?\s*(.+)$/) || t.match(/^(.+?)\s*[-–:]\s*(\d{1,3})\s*%$/);
@@ -813,7 +838,12 @@ function parseSuggest(html, st, type, name) {
       const m = t.match(/^([^:–—]{2,32}?)\s*(:|\s[–—]\s|\.\s)\s*(.+)$/);
       if (m) {
         const ck = careKeyOf(st, m[1]);
-        if (ck >= 0) { cur = { k: ck, v: [m[3]], li }; M.care.push(cur); return; }
+        if (ck >= 0) { let v0 = m[3]; const rk = m[1].trim();
+          if (ck === 9 && !/^(svarbu|ważne|wazne|wichtig|besonderheit)$/i.test(rk) && !/(lap|liś|liści|laub|blatt|blätt)/i.test(splitSentences(v0)[0])) {
+            const fw = v0.split(/\s+/)[0];
+            v0 = st === 'de' ? (/^(im|in|nach|bei|ab|vor|während|ist|sind)$/i.test(fw) ? `${rk} ${v0.charAt(0).toLowerCase()}${v0.slice(1)}` : `${rk} – ${v0}`) : `${rk} ${v0.charAt(0).toLocaleLowerCase()}${v0.slice(1)}`;
+          }
+          cur = { k: ck, v: [v0], li }; M.care.push(cur); return; }
         if (li || m[2] === ':') { if (cur && !li && !cur.li) { cur.v.push(t); return; } M.imp.push(t); return; }
       }
       if (cur && !li && !cur.li) { cur.v.push(t); return; }
@@ -863,8 +893,10 @@ function parseSuggest(html, st, type, name) {
   // pirmoji pastraipa – ta, kurioje minima rūšis (ją mato Google)
   if (type === 'tree' && M.about.length > 1) {
     const g = genusOf(name), kws = g ? (GENERA.find(z => z[0] === g) || [null, []])[1] : [];
+    const tn = ' ' + low(name) + ' ', allKw = GENERA.filter(([, kw]) => kw.some(k => tn.includes(k))).flatMap(([, kw]) => kw);
     const has = (a) => typeof a === 'string' && a.length > 60 && kws.some(k => low(a).includes(k));
-    if (!has(M.about[0])) { const i = M.about.findIndex(has); if (i > 0) M.about.unshift(M.about.splice(i, 1)[0]); }
+    const hasAny = (a) => typeof a === 'string' && allKw.some(k => low(a).includes(k));
+    if (!has(M.about[0]) && !hasAny(M.about[0])) { const i = M.about.findIndex(has); if (i > 0) M.about.unshift(M.about.splice(i, 1)[0]); }
   }
   return M;
 }
@@ -899,12 +931,12 @@ function mergeCare(items, st) { // [[k, tekstas]] be dublikatų, šablono tvarka
   });
   parts.forEach(c => {
     let v = c.v.join(' ').replace(/\s+/g, ' ').trim(); if (!v) return;
-    let k = c.k; if (k < 0) k = careClassify(st, v);
+    let k = c.k; if (k < 0 && (c.li || v.length <= 220)) k = careClassify(st, v);
     if (k < 0) { extra.push([v, !!c.li]); return; }
     const cap = (z) => z.charAt(0).toLocaleUpperCase() + z.slice(1);
     out.set(k, out.has(k) ? (out.get(k).replace(/([^.!?])$/, '$1.') + ' ' + cap(v)) : v);
   });
-  return [...out.entries()].sort((a, b) => a[0] - b[0]).concat(extra.map(([v, li]) => [-1, v, li]));
+  return [...out.entries()].sort((a, b) => careRank(a[0]) - careRank(b[0])).concat(extra.map(([v, li]) => [-1, v, li]));
 }
 
 function suggestDesc(html, st, type, o = {}) {
@@ -931,13 +963,13 @@ function suggestDesc(html, st, type, o = {}) {
       }
       if (borrowed && ownCare.length) { // savi punktai svarbesni už pasiskolintus
         ownCare.forEach(([k, v]) => { const i = S.care.findIndex(c => c[0] === k); if (i >= 0) S.care[i] = [k, v]; else S.care.push([k, v]); });
-        S.care.sort((a, b) => a[0] - b[0]); notes.push(`Savi punktai (${ownCare.map(c => d.keys[c[0]]).join(', ')}) palikti iš šios prekės aprašymo.`);
+        S.care.sort((a, b) => careRank(a[0]) - careRank(b[0])); notes.push(`Savi punktai (${ownCare.map(c => d.keys[c[0]]).join(', ')}) palikti iš šios prekės aprašymo.`);
       }
       if (S.care.length < 3) todo.push(combo ? `${d.care} – rinkinyje kelios rūšys, surašykite bendrą priežiūrą` : `${d.care} – bent 4 punktai`);
     }
     if (!S.about.length) todo.push('Įžanga – 1–3 pastraipos apie medelį');
     S.h = M.h; if (!S.h) todo.push(`${d.h} – paimkite iš 2-osios nuotraukos (su liniuote); jei jos nėra – išmatuokite`);
-    S.pot = M.pot; if (!S.pot && code && !combo) { S.pot = code + ' cm'; notes.push(`„${d.pot}“ – iš pavadinimo (P${code}).`); }
+    S.pot = M.pot; S.potLab = M.potLab || 'len'; if (!S.pot && code && !combo) { S.pot = code + ' cm'; notes.push(`„${d.pot}“ – iš pavadinimo (P${code}).`); }
     if (!S.pot) todo.push(`${d.pot}`);
     const defUp = +x.defTerm.split('–')[1], tm = M.term.find(([, b]) => +b >= defUp + 2); S.term = tm ? x.term(tm[0], tm[1]) : null; // 1–3 vietoj 1–2 – ne skirtumas
     S.incl = M.incl.filter(i => !DELIV.test(i));
@@ -975,7 +1007,7 @@ function suggestDesc(html, st, type, o = {}) {
       if (!S.qty && !(S.incl || []).length) todo.push(`${d.qty} – ml, l, g, kg arba m`);
       if (!S.use.length) todo.push(`${d.use} – 2–3 žingsniai`);
     }
-    if (type === 'pot' || type === 'tool' || type === 'other') {
+    if (type === 'pot' || type === 'tool' || type === 'other' || (type === 'care' && M.dims.length)) {
       const seen = new Set(); S.dims = [];
       const order = [...new Set(d.dimK.map(z => z[1]))], rank = (k) => { const i = order.indexOf(k); return i < 0 ? 9 : [0, 1, 2, 0, 3][i]; };
       M.dims.forEach(dm => {
@@ -1021,7 +1053,54 @@ function suggestDesc(html, st, type, o = {}) {
   if (M.deliv) notes.push(type === 'tree' && S.term ? `Pristatymo eilutė išmesta – paliktas tik „${d.term}“, nes jis kitoks nei įprastas.` : 'Pristatymo eilutė išmesta – naujas puslapis pristatymą rodo pats.');
   if (M.dropped.length) notes.push(`Išmesta: ${M.dropped.slice(0, 3).map(s => `„${s.length > 70 ? s.slice(0, 70) + '…' : s}“`).join(', ')}${M.dropped.length > 3 ? ` (+${M.dropped.length - 3})` : ''}.`);
   if (M.moved.length) notes.push(`Perkelta į „${d.imp}“: „${M.moved[0]}“.`);
-  return { html: renderSuggest(S, st, type), notes, todo, S, needPool };
+  const T = tidyHtml(renderSuggest(S, st, type), st);
+  if (T.fixed.length) notes.push(`Smulkmenos sutvarkytos: ${T.fixed.join(', ')}.`);
+  const EF = elmFix(T.html, st, name); if (EF.ch.length) { T.html = EF.html; notes.push(`Guoba suderinta su pavadinimu: ${EF.ch.join(', ')}.`); }
+  return { html: T.html, notes, todo, S, needPool };
+}
+// Guoba aprašyme turi būti ta pati, kaip pavadinime (kininė ≠ japoninė)
+const ELM_SW = {
+  lt: { cn: [[/^japonin/i, 'kinin'], [/^japonišk/i, 'kinišk'], [/^japonų/i, 'kinų']], jp: [[/^kinin/i, 'japonin'], [/^kinišk/i, 'japonišk'], [/^kinų/i, 'japonų']],
+        adj: /(?<![\p{L}])((?:kin|japon)(?:in|išk|ų)\p{L}*)(\s*\(\s*((?:kin|japon)(?:in|išk|ų)\p{L}*)\s*\))?(\s+)(guob\p{L}*)/giu },
+  pl: { cn: [[/^japońsk/i, 'chińsk']], jp: [[/^chińsk/i, 'japońsk']], adj: /(?<![\p{L}])((?:chińsk|japońsk)\p{L}*)()()(\s+)(wiąz\p{L}*)|(wiąz\p{L}*)(\s+)((?:chińsk|japońsk)\p{L}*)/giu },
+  de: { cn: [[/^japanisch/i, 'chinesisch']], jp: [[/^chinesisch/i, 'japanisch']], adj: /(?<![\p{L}])((?:chinesisch|japanisch)\p{L}*)()()(\s+)(ulme\p{L}*)/giu },
+};
+function elmFix(html, st, name) {
+  const eo = elmOfName(name, st), R = ELM_SW[st], ch = [];
+  if (!eo || !R) return { html, ch };
+  const sw = (w) => { for (const [re, to] of R[eo]) if (re.test(w)) { const r = w.replace(re, to); return /^\p{Lu}/u.test(w) ? r.charAt(0).toLocaleUpperCase() + r.slice(1) : r; } return w; };
+  const out = String(html).split(/(<[^>]+>)/).map(seg => seg.startsWith('<') ? seg : seg.replace(R.adj, (m, a, par, b, sp, noun, n2, sp2, a2) => {
+    let r;
+    if (typeof n2 === 'string' && n2) r = n2 + sp2 + sw(a2);
+    else if (par) { const keep = sw(b) === b ? b : a; const k2 = sw(keep); r = (/^\p{Lu}/u.test(a) ? k2.charAt(0).toLocaleUpperCase() + k2.slice(1) : k2) + sp + noun; }
+    else r = sw(a) + sp + noun;
+    if (r !== m) ch.push(`„${m}“ → „${r}“`);
+    return r;
+  })).join('');
+  return { html: out, ch };
+}
+// Akivaizdžios smulkmenos: tik ženklai ir tarpai, žodžiai nekeičiami
+const TIDY_ABBR = /^(inkl|evtl|godz|maks|max|min|bzw|usw|etc|resp|tzw|np|pvz|apie|ca)$/i;
+function tidyText(t, st, fx) {
+  const lo = 'a-ząčęėįšųūžäöüßłśźżćńó', up = 'A-ZĄČĘĖĮŠŲŪŽÄÖÜŁŚŹŻĆŃÓ';
+  const rep = (re, f, kind) => { const n = t.replace(re, f); if (n !== t) { fx.add(kind); t = n; } };
+  rep(/(?<!\.)\.\.(?!\.)/g, '.', 'du taškai');
+  rep(/,,([^',]{1,80}?)''/g, (m, a) => (st === 'pl' ? `„${a}”` : `„${a}“`), 'kabutės');
+  rep(/(^|[\s(])"([^"\n]{1,80}?)"(?=$|[\s.,;:!?)])/g, (m, a, b) => a + (st === 'pl' ? `„${b}”` : `„${b}“`), 'kabutės');
+  rep(/ +([,.;:!?)])/g, '$1', 'tarpai prieš skyrybos ženklus');
+  rep(/\( +/g, '(', 'tarpai prieš skyrybos ženklus');
+  rep(new RegExp(`,(?=[${up}${lo}])`, 'g'), ', ', 'tarpas po kablelio');
+  rep(new RegExp(`([${lo}]{3,})\\.(?=[${up}][${lo}])`, 'g'), '$1. ', 'tarpas po taško');
+  rep(/(\d)\.(\d)(?=\s?(cm|mm|m|g|kg|l|ml|%)(?![\p{L}]))/gu, '$1,$2', 'dešimtainis kablelis');
+  rep(/(?<![\p{L}\d\-–.,\/])(\d+(?:,\d+)?)\s?-\s?(\d+(?:,\d+)?)(?!(?:[,.]\d|[\p{L}\d\-–\/]))/gu, '$1–$2', 'brūkšnys intervaluose');
+  rep(/(?<![\p{L}\d,.])(\d+(?:,\d+)?)(cm|mm|ml|kg|g|l|m)(?![\p{L}\d])/gu, '$1 $2', 'tarpas tarp skaičiaus ir vieneto');
+  rep(new RegExp(`(^|[^${up}${lo}])([${up}${lo}]{4,})([.!?]) ([${lo}])`, 'g'), (m, a, w, p, c) => TIDY_ABBR.test(w) ? m : `${a}${w}${p} ${c.toLocaleUpperCase()}`, 'didžioji raidė sakinio pradžioje');
+  return t;
+}
+function tidyHtml(html, st) {
+  const fx = new Set(), un = (x) => x.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const out = String(html || '').split(/(<[^>]+>)/).map(seg => seg.startsWith('<') || !seg.trim() ? seg : esc(tidyText(un(seg), st, fx))).join('');
+  return { html: out, fixed: [...fx] };
 }
 function renderSuggest(S, st, type) {
   const d = D[st], E = esc, p = [];
@@ -1031,7 +1110,7 @@ function renderSuggest(S, st, type) {
   if (type === 'tree') {
     if (S.uniq) p.push(`<p>${E(d.uniq)}</p>`);
     if (S.care.length) p.push(`<p><strong>${E(d.care)}:</strong></p>${ul(S.care.map(([k, v]) => `<strong>${E(d.keys[k])}:</strong> ${E(v)}`))}`);
-    if (S.h) p.push(`<p>${E(d.h)}: ${E(S.h)}</p>`); if (S.pot) p.push(`<p>${E(d.pot)}: ${E(S.pot)}</p>`);
+    if (S.h) p.push(`<p>${E(d.h)}: ${E(S.h)}</p>`); if (S.pot) p.push(`<p>${E(S.potLab && S.potLab !== 'len' ? d.potAlt[S.potLab] : d.pot)}: ${E(S.pot)}</p>`);
     if (S.term) p.push(`<p>${E(d.term)}: ${E(S.term)}</p>`);
     if (S.incl.length) p.push(`<p><strong>${E(d.incl)}:</strong></p>${ul(S.incl.map(E))}`);
     if (S.imp.length) p.push(`<p><strong>${E(d.imp)}:</strong></p>${S.imp.map(i => `<p>${E(i)}</p>`).join('')}`);
@@ -1043,7 +1122,7 @@ function renderSuggest(S, st, type) {
     if (S.fit) p.push(`<p>${E(d.fit)}: ${E(S.fit)}</p>`); if (S.qty) p.push(`<p>${E(d.qty)}: ${E(S.qty)}</p>`);
     if (S.use.length) p.push(`<p><strong>${E(d.use)}:</strong></p>${ul(S.use.map(E))}`);
   }
-  if ((type === 'pot' || type === 'tool' || type === 'other') && S.dims.length) p.push(`<p><strong>${E(d.dims)}:</strong></p>${ul(S.dims.map(([k, v]) => `<strong>${E(k)}:</strong> ${E(v)}`))}`);
+  if ((type === 'pot' || type === 'tool' || type === 'other' || type === 'care') && (S.dims || []).length) p.push(`<p><strong>${E(d.dims)}:</strong></p>${ul(S.dims.map(([k, v]) => `<strong>${E(k)}:</strong> ${E(v)}`))}`);
   if ((type === 'tool' || type === 'other') && S.mat) p.push(`<p>${E(d.mat)}: ${E(S.mat)}</p>`);
   if ((type === 'tool' || type === 'other') && S.use.length) p.push(`<p><strong>${E(d.use)}:</strong></p>${ul(S.use.map(E))}`);
   if (type === 'pot' && S.incl.length) p.push(`<p><strong>${E(d.incl)}:</strong></p>${ul(S.incl.map(E))}`);
