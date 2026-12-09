@@ -293,7 +293,7 @@ const SPECIES = [
 const speciesOf = (text) => { const t = norm(text || ''); return SPECIES.find(s => s.kw.some(k => t.includes(norm(k)))) || null; };
 const JAPAN_RE = /japon|japan|japoni|aus japan|z japonii/i;
 const TYPE_LT = { tree: 'Medelis', pot: 'Vazonas, lėkštutė', care: 'Trąšos, gruntas, viela', tool: 'Įrankis', other: 'Kitas priedas', gift: 'Dovanų kuponas' };
-const AREAS = ['General → Name', 'General → SKU ir svoris', 'General → Nuotraukos', 'General → Kaina', 'General → Likutis', 'General → Aprašymas', 'General → Kategorijos', 'General → Juostelė ir paantraštė', 'Options', 'Shipping & Pickup', 'Related Products'];
+const AREAS = ['General → Name', 'General → SKU', 'General → Nuotraukos', 'General → Kaina', 'General → Likutis', 'General → Aprašymas', 'General → Kategorijos', 'General → Juostelė ir paantraštė', 'Options', 'Shipping & Pickup', 'Related Products'];
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -555,7 +555,7 @@ function analyzeProduct(p, st, cats, rel) {
   if (!out.some(o => o.area === AREAS[0])) add(AREAS[0], 'ok', 'Pavadinimas tvarkingas');
   // SKU / svoris
   if (!p.sku) add(AREAS[1], 'err', 'Nėra SKU'); else if (/^any\b/i.test(p.sku)) add(AREAS[1], 'warn', `SKU „${p.sku}“`, 'SKU turi būti unikalus prekės kodas.'); else add(AREAS[1], 'ok', `SKU: ${p.sku}`);
-  if (type !== 'gift') { if (!p.weight) add(AREAS[1], 'warn', 'Svoris – 0', type === 'tree' ? 'Įrašykite svorį kg (su vazonu).' : 'Įrašykite svorį kg.'); else add(AREAS[1], 'ok', `Svoris: ${String(p.weight).replace('.', ',')} kg`); }
+  // svorio nerašome (sprendimas 2026-12-09) – netikriname
   // nuotraukos
   const imgs = ((p.media || {}).images || []).length;
   if (imgs === 0) add(AREAS[2], 'err', 'Nėra nuotraukų');
@@ -567,9 +567,9 @@ function analyzeProduct(p, st, cats, rel) {
   if (p.compareToPrice) add(AREAS[3], 'warn', `„Compare to“ – ${money(p.compareToPrice, st)}`, 'Puslapyje bus perbraukta kaina ir „−X %“. Palikite tik tikrai akcijai ir užpildykite „Lowest price before discount“.');
   else add(AREAS[3], 'ok', `Kaina: ${money(p.price, st)}, be akcijos`);
   // likutis
-  if (p.unlimited) add(AREAS[4], type === 'tree' ? 'err' : 'warn', 'Likutis – Unlimited', 'Įrašykite tikrą kiekį.');
+  if (p.unlimited) { if (type === 'tree') add(AREAS[4], 'err', 'Likutis – Unlimited', 'Medeliui įrašykite tikrą kiekį (vienetiniam – 1).'); else add(AREAS[4], 'ok', 'Likutis: Unlimited (priedams galima)'); }
   else add(AREAS[4], p.quantity === 0 ? 'warn' : 'ok', `Likutis: ${p.quantity}`);
-  add(AREAS[4], 'info', '„When out of stock“ patikrinkite patys', 'Vienetiniam – Hide from storefront, serijiniam ir priedams – Show on storefront. Ecwid šio nustatymo neatiduoda.');
+  if (type === 'tree' || !p.unlimited) add(AREAS[4], 'info', '„When out of stock“ patikrinkite patys', type === 'tree' ? 'Vienetiniam – Hide from storefront, serijiniam – Show on storefront. Ecwid šio nustatymo neatiduoda.' : 'Priedui, kuris bus papildytas, – Show on storefront. Ecwid šio nustatymo neatiduoda.');
   // aprašymas
   let R = null;
   if (['tree', 'pot', 'care', 'tool'].includes(type)) { R = analyzeDesc(p.description, st, type, p.unlimited ? null : p.quantity, p.unlimited); out.push(...R.issues); }
@@ -597,10 +597,11 @@ function analyzeProduct(p, st, cats, rel) {
     else add(AREAS[8], 'ok', `„${o.name}“: ${pl(ch.length, ['reikšmė', 'reikšmės', 'reikšmių'])}`);
   });
   if (!(p.options || []).length) add(AREAS[8], 'ok', 'Pasirinkimų nėra');
+  else if (/komentar\S* nurodyk|w komentarzu|im kommentar|in der bemerkung/i.test(toLines(p.description || '').join(' '))) add(AREAS[5], 'warn', 'Aprašyme prašoma pasirinkimą nurodyti komentare', 'Pasirinkimas jau yra Options – sakinį iš aprašymo ištrinkite.');
   // shipping
   if (p.isShippingRequired === false) add(AREAS[9], 'err', 'Išjungta „Requires shipping or pickup“', 'Įjunkite – kitaip krepšelyje gali nebūti pristatymo.');
   else add(AREAS[9], 'ok', 'Requires shipping – įjungta');
-  if (p.hasFreeShipping) add(AREAS[9], 'warn', 'Free shipping šiai prekei', 'Ar tai suderinta? Puslapis rašys „Pristatymas nemokamai“.');
+  if (p.hasFreeShipping) add(AREAS[9], 'err', 'Free shipping šiai prekei', 'Free shipping nenaudojame: Shipping & Pickup → „Use your store\'s shipping methods“. „Requires shipping or pickup“ turi likti įjungtas.');
   // related
   const ids = ((p.relatedProducts || {}).productIds) || [];
   if (rel) {
@@ -1626,7 +1627,7 @@ async function loadFromName(name) {
 
 // ================= vaizdas: visos prekės =================
 const CODES = [
-  [/emoji/i, 'Emoji'], [/^Kabutės/, 'Kabutės ,,…\'\''], [/nėra P \+/, 'Pavadinime nėra P'], [/^Nėra SKU|^SKU „/, 'SKU'], [/^Svoris – 0/, 'Svoris 0'],
+  [/emoji/i, 'Emoji'], [/^Kabutės/, 'Kabutės ,,…\'\''], [/nėra P \+/, 'Pavadinime nėra P'], [/^Nėra SKU|^SKU „/, 'SKU'], 
   [/nuotr\.|Nėra nuotraukų/, 'Nuotraukų kiekis'], [/^„Compare to“/, '„Compare to“ kaina'], [/Unlimited/, 'Unlimited likutis'],
   [/^Antraštė „|trūksta dvitaškio/, 'Neteisinga antraštė'], [/→ rašykite „/, 'Neteisingas fakto žodis'], [/parašyta sąraše/, 'Faktas sąraše'],
   [/intervalas|→ „\d/, 'Fakto formatas'], [/^„.*“ → „\d|^„[^“]+: [^“]+“ → /, 'Fakto formatas'], [/be rakto/, 'Punktas be rakto'], [/po rakto dvitaškis/, 'Ne dvitaškis po rakto'],
