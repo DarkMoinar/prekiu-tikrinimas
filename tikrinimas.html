@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prekės tikrintuvas</title>
+<style>
+/* VOICE: ramus darbo įrankis. IDEA: patikros lapas. LAYOUT: skirtukai viršuje, rezultatai pagal Ecwid skirtukus. */
+:root{--bg:#FBF8F3;--card:#fff;--ink:#1d1f1c;--mute:#6f685e;--line:#e6dfd3;--grn:#11231b;--sand:#EFE7DA;--gold:#b88a3e;--err:#b8382a;--errbg:#fbeceb;--warn:#a86b12;--warnbg:#fdf3e2;--ok:#2f6b3f;--okbg:#ebf5ee;--info:#3d5a80;--infobg:#eaf0f7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:28px;line-height:1.1;margin:0 0 4px;color:var(--grn)}
+h2{font-size:19px;margin:0 0 12px;color:var(--grn)}
+.sub{color:var(--mute);margin:0 0 16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px 14px;font-weight:700;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--grn);border-color:var(--grn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],select,input[type=number],textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #cfc6b7;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{width:100%;resize:vertical}
+#u{flex:1 1 420px}
+button,.btnl{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:var(--grn);color:#fff;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+button.ghost,.btnl{background:#fff;color:var(--grn);border:1.5px solid var(--grn)}
+.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible,a:focus-visible,[contenteditable]:focus-visible{outline:3px solid #e3be7a;outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+details summary{cursor:pointer;font-weight:600;color:var(--grn);margin-top:10px}
+.paste{min-height:130px;border:1.5px dashed #cfc6b7;border-radius:10px;padding:12px;margin:10px 0;background:#fff;font:14px/1.55 Arial,sans-serif}
+.paste:empty::before{content:"Įklijuokite aprašymą čia (Ecwid redaktoriuje ⌘A, ⌘C)";color:#9a9284}
+.prod{display:flex;gap:16px;align-items:center}
+.prod img{width:84px;height:84px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff;flex:none}
+.prod b{font-size:18px;display:block;line-height:1.3}
+.prod a{color:var(--info);font-weight:600}
+.meta{color:var(--mute);font-size:14px}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{font-size:14px;font-weight:700;border-radius:999px;padding:5px 12px}
+.p-err{background:var(--errbg);color:var(--err)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-ok{background:var(--okbg);color:var(--ok)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--sand);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{background:transparent;color:var(--grn);min-height:36px;padding:6px 12px;font-size:14px}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.area{border-top:1px solid var(--line);padding:12px 0}
+.area:first-of-type{border-top:0;padding-top:0}
+.area h3{font-size:15px;margin:0 0 6px;color:var(--mute);font-weight:700}
+.it{display:flex;gap:10px;padding:5px 0;align-items:flex-start}
+.ic{flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;margin-top:1px}
+.i-err{background:var(--err)}.i-warn{background:var(--warn)}.i-ok{background:var(--ok)}.i-info{background:var(--info)}
+.it div{flex:1}
+.it small{display:block;color:var(--mute);font-size:14px}
+.ed{border:1px solid #c9ced6;border-radius:6px;background:#fff;padding:16px 18px;font:14px/22px Arial,Helvetica,sans-serif;color:#222}
+.ed p{margin:0 0 12px}.ed ul{margin:0 0 12px;padding-left:24px}.ed li{margin:0 0 8px}
+.ed .tr{background:#fff1c9;border-radius:3px}
+.trk{background:#fff1c9;padding:0 4px;border-radius:3px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.ok-msg{color:var(--ok);font-weight:700;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chip{background:var(--sand);border-radius:8px;padding:4px 10px;font-size:14px}
+.chip i{font-style:normal;color:var(--mute)}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 4px;text-transform:none}
+.msg{padding:14px 16px;border-radius:10px;background:var(--warnbg);color:#6b4a10}
+.msg a{color:#6b4a10;font-weight:700}
+.hidden{display:none!important}
+/* prieš ir po */
+.diff{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;font:13px/1.5 Arial,sans-serif}
+.dh{font-weight:700;color:var(--mute);margin-bottom:6px;font-family:inherit}
+.dl{padding:3px 8px;border-radius:4px;margin-bottom:2px}
+.dl.del{background:#f9d9d6}.dl.add{background:#d7eedb}
+/* pasiūlymai ir nuotraukos */
+.sg{display:flex;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.sg img{width:44px;height:44px;object-fit:contain;border:1px solid var(--line);border-radius:8px;flex:none}
+.sg small{display:block;color:var(--mute)}
+.imgs{display:flex;flex-wrap:wrap;gap:10px}
+.imgs figure{margin:0;width:96px;font-size:12px;text-align:center;color:var(--mute)}
+.imgs img{width:96px;height:96px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}
+.imgs figure:first-child img{border:2px solid var(--grn)}
+figcaption.bad{color:var(--err);font-weight:700}figcaption.warnc{color:var(--warn);font-weight:700}
+/* peržiūra */
+.pv{background:#fbf8f3;border:1px solid var(--line);border-radius:12px;padding:18px;font-size:15px}
+.pv-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+.pv-main{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
+.pv-th{display:flex;gap:6px;margin-top:6px}
+.pv-th img,.pv-th span{width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute)}
+.pv-ph{display:block;background:#ece5d9;border-radius:8px}
+.pv-lab{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.pv-name{font:500 28px/1.15 Georgia,serif;color:var(--ink);margin:6px 0 8px}
+.pv-price{font-size:22px;font-weight:700}.pv-price s{color:var(--mute);font-weight:400;font-size:16px}.pv-price em{font-style:normal;background:var(--err);color:#fff;border-radius:6px;padding:1px 6px;font-size:14px}
+.pv-badge{display:inline-block;margin:8px 0;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--okbg);color:var(--ok)}
+.pv-badge.gold{background:var(--grn);color:#e3be7a}
+.pv-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0}
+.pv-facts div{background:#fff;padding:8px 10px;font-weight:700;font-size:14px}.pv-facts small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.pv-opt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pv-opt small{width:100%;color:var(--mute)}.pv-opt span{border:1px solid #cfc6b7;border-radius:999px;padding:3px 10px;font-size:13px;background:#fff}
+.pv-cta{background:var(--grn);color:#fff;text-align:center;border-radius:10px;padding:12px;font-weight:700;margin-top:10px}
+.pv-del{font-size:13px;color:var(--mute);margin-top:8px}
+.pv-sec{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.pv-sec h4{margin:0 0 8px;font:600 18px/1.2 Georgia,serif;color:var(--grn)}.pv-sec h4 small{font:400 13px system-ui,sans-serif;color:var(--mute)}
+.pv-sec p{margin:0;color:#3a3a34}
+.pv-care{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.pv-care div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:#4a463f}
+.pv-care svg{width:22px;height:22px;color:var(--gold);display:block;margin-bottom:4px}.pv-care b{display:block;color:var(--ink);font-size:14px}
+.pv-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pv-c{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
+.pv-c img,.pv-c .pv-ph{width:100%;aspect-ratio:1/1;object-fit:contain;margin-bottom:6px}
+.pv-c b{display:block;font-weight:600;line-height:1.3;max-height:3.9em;overflow:hidden}.pv-c span{color:var(--mute)}
+.pv-note{background:#fff;border-radius:10px;padding:12px}
+/* kūrimas */
+.bgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.bside{position:sticky;top:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+label{font-size:14px;font-weight:600;color:#3a3a34}
+label>input,label>select{display:block;width:100%;margin-top:4px;font-weight:400}
+.ck{display:inline-flex;gap:6px;align-items:center;font-weight:500;margin:4px 14px 4px 0;min-height:32px}
+.ck input{width:18px;height:18px}
+.crow{display:grid;grid-template-columns:150px minmax(0,1fr) 36px;gap:6px;margin-bottom:6px}
+.crow .x{background:#fff;color:var(--err);border:1.5px solid #e2c6c2;padding:0;min-height:44px;justify-content:center}
+.namebox{background:var(--sand);border-radius:8px;padding:8px 12px;font-weight:600}
+/* sąrašas */
+.prog{height:10px;background:var(--sand);border-radius:999px;overflow:hidden}.prog div{height:100%;background:var(--ok)}
+.wl{padding:6px 12px}
+.wr{display:grid;grid-template-columns:36px 52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.wr:last-child{border-bottom:0}
+.wr img,.wimg{width:52px;height:52px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}
+.wr.isdone{opacity:.55}
+.wi b{display:block;font-weight:600;line-height:1.3}.wi small{display:block;font-size:13px;color:var(--mute)}
+.wiss{margin-top:2px}
+.t-err{color:var(--err);font-weight:700}.t-warn{color:var(--warn);font-weight:700}.t-ok{color:var(--ok);font-weight:700}
+.wb{display:flex;gap:6px}
+.wck{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* žymelė */
+.bm{display:inline-flex;align-items:center;gap:8px;background:var(--grn);color:#fff;font-weight:700;border-radius:999px;padding:12px 22px;text-decoration:none;font-size:17px;cursor:grab}
+pre{white-space:pre-wrap;word-break:break-all;background:#f3efe8;border-radius:8px;padding:10px;font-size:12px}
+ol.steps li{margin-bottom:8px}
+@media(max-width:820px){.bgrid{grid-template-columns:1fr}.bside{position:static}.pv-top{grid-template-columns:1fr}}
+@media(max-width:600px){h1{font-size:24px}.grid2,.grid5{grid-template-columns:repeat(2,minmax(0,1fr))}.diff{grid-template-columns:1fr}.crow{grid-template-columns:120px minmax(0,1fr) 36px}
+  .wr{grid-template-columns:30px 44px minmax(0,1fr)}.wb{grid-column:3}.wr img,.wimg{width:44px;height:44px}.tabs a{padding:8px 10px;font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Prekės tikrintuvas</h1>
+  <p class="sub">manobonsai.lt · mojbonsai.pl · meinebonsai.de – Ecwid'e nieko nekeičia, tik skaito.</p>
+  <nav class="tabs" aria-label="Skiltys">
+    <a href="#tikrinti" id="t-tikrinti">Tikrinti prekę</a>
+    <a href="#kurti" id="t-kurti">Kurti aprašymą</a>
+    <a href="#sarasas" id="t-sarasas">Visos prekės</a>
+    <a href="#zymele" id="t-zymele">Žymelė</a>
+  </nav>
+
+  <section id="v-tikrinti">
+    <form class="card" id="f">
+      <div class="row">
+        <input type="text" id="u" placeholder="Nuoroda iš Ecwid arba parduotuvės (arba prekės ID)" autocomplete="off">
+        <select id="st" aria-label="Parduotuvė">
+          <option value="auto">Parduotuvė: pagal nuorodą</option>
+          <option value="lt">LT – manobonsai.lt</option>
+          <option value="pl">PL – mojbonsai.pl</option>
+          <option value="de">DE – meinebonsai.de</option>
+        </select>
+        <button type="submit">Tikrinti</button>
+      </div>
+      <p class="hint">Tinka abi nuorodos: iš Ecwid (…#product:id=481434786&amp;mode=edit) arba iš parduotuvės (…-p481434786). Greičiau – su žymele (skirtukas „Žymelė“).</p>
+      <details id="pd">
+        <summary>Prekė dar išjungta? Įklijuokite aprašymą</summary>
+        <p class="hint">Išjungtų prekių Ecwid neatiduoda, todėl patikrinsime tik aprašymą. Ecwid redaktoriuje ⌘A, ⌘C ir įklijuokite žemiau.</p>
+        <div class="row" style="margin-top:8px">
+          <select id="pst" aria-label="Parduotuvė"><option value="lt">LT</option><option value="pl">PL</option><option value="de">DE</option></select>
+          <select id="ptype" aria-label="Prekės tipas">
+            <option value="auto">Tipas: atpažinti</option><option value="tree">Medelis</option><option value="pot">Vazonas</option><option value="care">Trąšos, gruntas, viela</option><option value="tool">Įrankis ir kita</option>
+          </select>
+          <input type="number" id="pq" min="0" placeholder="Likutis" style="width:120px" aria-label="Likutis">
+        </div>
+        <div class="paste" id="pa" contenteditable="true"></div>
+        <button type="button" class="ghost" id="pb">Tikrinti aprašymą</button>
+      </details>
+    </form>
+    <div id="out"></div>
+  </section>
+
+  <section id="v-kurti" class="hidden">
+    <p class="sub" style="margin-top:-4px">Užpildykite laukus – aprašymas susidės pagal šabloną. Nukopijuokite ir įklijuokite į Ecwid. Kitai parduotuvei pakeiskite parduotuvę: priežiūra užsipildys tos kalbos tekstu.</p>
+    <div class="bgrid">
+      <div id="b-form"></div>
+      <div class="bside">
+        <div class="card"><h2>Aprašymas</h2><div id="b-tr"></div>
+          <div class="bar"><button type="button" id="b-cp">Kopijuoti aprašymą</button><span class="ok-msg hidden" id="b-cpm">Nukopijuota</span></div>
+          <div class="ed" id="b-out"></div>
+          <div id="b-chk" style="margin-top:10px"></div></div>
+        <div class="card"><h2>Pavadinimas</h2><div id="b-name"></div></div>
+        <div class="card"><h2>Ecwid'e dar nustatykite</h2><ul id="b-ec" style="margin:0;padding-left:20px"></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-sarasas" class="hidden">
+    <div class="card"><div class="row">
+      <select id="w-st" aria-label="Parduotuvė"><option value="lt">LT – manobonsai.lt</option><option value="pl">PL – mojbonsai.pl</option><option value="de">DE – meinebonsai.de</option></select>
+      <button type="button" id="w-load">Įkelti prekes</button></div>
+      <p class="hint">Visos įjungtos prekės, nuo daugiausia klaidų turinčių. Pažymėkite „Pataisyta“ – varnelės išlieka šioje naršyklėje.</p></div>
+    <div id="w-out"></div>
+  </section>
+
+  <section id="v-zymele" class="hidden">
+    <div class="card"><h2>Žymelė „Tikrinti“</h2>
+      <p>Atidarius prekę Ecwid'e (arba parduotuvėje), vienas paspaudimas ant žymelės atidaro šią prekę tikrintuve.</p>
+      <p><a class="bm" id="bm-link" href="#">✓ Tikrinti prekę</a></p>
+      <div class="lbl">Kaip įsidėti (Safari, Mac)</div>
+      <ol class="steps">
+        <li>Įjunkite žymelių juostą: meniu <b>View → Show Favorites Bar</b> (⇧⌘B).</li>
+        <li>Nutempkite žalią mygtuką „Tikrinti prekę“ į žymelių juostą.</li>
+        <li>Jei nutempti nepavyksta: <b>Bookmarks → Add Bookmark</b> bet kuriam puslapiui į „Favorites“, tada dešiniu pelės mygtuku ant jos → <b>Edit Address</b> ir įklijuokite kodą žemiau.</li>
+        <li>Ecwid'e atidarykite prekę ir paspauskite žymelę – tikrintuvas atsidarys naujame skirtuke.</li>
+      </ol>
+      <div class="bar"><button type="button" class="ghost sm" id="bm-cp">Kopijuoti kodą</button><span class="ok-msg hidden" id="bm-cpm">Nukopijuota</span></div>
+      <pre id="bm-code"></pre>
+      <p class="hint">Chrome: nutempkite mygtuką į žymelių juostą (⇧⌘B).</p>
+    </div>
+  </section>
+</div>
+<script>
+{
+const STORES = {
+  lt: { sid: 74343005, tok: 'public_74GhbZjipufN1m4pKpVzmnjcD2XbuWQg', dom: 'manobonsai.lt', cur: '€',
+    cat: { out: [146955156], inn: [146958653], trees: [209702838], species: [209690458,209690457,209702842,209690460,209702841,209690459,160883533,160891046], sets: [137840252],
+      acc: [132496300], pots: [138411576], care: [138395090,138419335,138401100], tools: [138414610,148303028], other: [148733017,163894277], flower: [209701379], japan: [209702844] } },
+  pl: { sid: 86374512, tok: 'public_LtWia4xUhjQs7f8DkAheKuSbAF3pMjuN', dom: 'mojbonsai.pl', cur: 'zł',
+    cat: { out: [148360272], inn: [148355541], trees: [210041790], species: [210041792,210041791,210042302,210042303,210042301,210041525,209923624,209928636], sets: [209923891],
+      acc: [148357532], pots: [190118269], care: [148414100,148414101,189266505], tools: [148412834], other: [189267007], flower: [189369032], japan: [210042304] } },
+  de: { sid: 86112880, tok: 'public_EwBDbuwh9VcGMvp6wbfeW3p6YYJuScF1', dom: 'meinebonsai.de', cur: '€',
+    cat: { out: [147980576], inn: [147972329], trees: [210041784], species: [163190061,210042295,210041787,210041523,163198302,163190824,163200071,163190060,163190825,163200073], sets: [209923622],
+      acc: [162802305], pots: [189815253], care: [189793756,189807253,189794757], tools: [189801007], other: [189815251], flower: [164011278], japan: [210042296] } },
+};
+const CATNAME = {
+  lt: { loc: '„Lauko bonsai“ arba „Kambariniai bonsai“', trees: '„Bonsai medeliai“' },
+  pl: { loc: '„Drzewka bonsai na zewnątrz“ arba „Drzewka bonsai do wnętrz“', trees: '„Drzewka bonsai“' },
+  de: { loc: '„Gartenbonsai“ arba „Zimmerbonsai“', trees: '„Bonsai-Bäume“' },
+};
+// Antraštės, faktai ir raktai – kaip „Prekių įkėlimo gide“ (9 dalis)
+const D = {
+  lt: { care: 'Priežiūra', incl: 'Į kainą įskaičiuota', imp: 'Svarbu žinoti', note: 'Pastaba', term: 'Pristatymo terminas', dims: 'Matmenys', use: 'Naudojimas',
+    h: 'Medelio aukštis', pot: 'Vazono ilgis', fit: 'Tinka', qty: 'Kiekis', mat: 'Medžiaga',
+    keys: ['Vieta','Šviesa','Laistymas','Dirvožemis','Tręšimas','Genėjimas','Persodinimas','Žiemojimas','Žydėjimas','Svarbu'],
+    keySyn: { 'apšvietimas':'Šviesa','saulė':'Šviesa','vanduo':'Laistymas','drėgmė':'Laistymas','substratas':'Dirvožemis','gruntas':'Dirvožemis','trąšos':'Tręšimas','formavimas':'Genėjimas','žiema':'Žiemojimas','temperatūra':'Žiemojimas','lapų kritimas':'Svarbu' },
+    headSyn: { 'priežiūros patarimai':'care','į kaina įskaičiuota':'incl','į kainą įeina':'incl','išorės matmenys':'dims','išorės matmentys':'dims','matmentys':'dims' },
+    factSyn: { 'vazono dydis':'pot','vazono skersmuo':'pot','aukštis':'h' },
+    dimK: [['ilg','Ilgis'],['plo','Plotis'],['plat','Plotis'],['auk','Aukštis'],['vazono auk','Aukštis'],['skers','Skersmuo'],['gyl','Gylis']],
+    uniq: 'Bonsai yra unikalus ir atrodo lygiai taip, kaip nuotraukoje.', uniqRe: /unikalus ir atrodo|lygiai taip,? (pat,? )?kaip nuotrauk/i,
+    discRe: /(gali|gali būti) (šiek tiek |nežymiai |truputį )?(skirtis|skirtingas)/i, noteText: 'Medelis gali šiek tiek skirtis nuo nuotraukos – šakų forma, išdėstymu ir lapų tankumu.',
+    delRe: /pristatym|kurjer|\d\s*[-–]\s*\d\s*d\.?\s*d\./i, decimal: ',', q: ['„', '“'],
+    inclP: ['Bonsai medelis keramikiniame vazone', 'Bonsai medelis plastikiniame vazonėlyje', 'Lėkštutė'], loc: ['Lauko bonsai', 'Kambarinis bonsai', 'Bonsai'], flowerL: 'Žydintis', japanL: 'Iš Japonijos' },
+  pl: { care: 'Pielęgnacja', incl: 'Cena obejmuje', imp: 'Warto wiedzieć', note: 'Uwaga', term: 'Czas dostawy', dims: 'Wymiary zewnętrzne', use: 'Stosowanie',
+    h: 'Wysokość drzewa', pot: 'Długość doniczki', fit: 'Odpowiednie dla', qty: 'Ilość', mat: 'Materiał',
+    keys: ['Stanowisko','Światło','Podlewanie','Podłoże','Nawożenie','Przycinanie','Przesadzanie','Zimowanie','Kwitnienie','Ważne'],
+    keySyn: { 'oświetlenie':'Światło','słońce':'Światło','światło słoneczne':'Światło','woda':'Podlewanie','wilgotność':'Podlewanie','zima':'Zimowanie','temperatura':'Zimowanie','opadanie liści':'Ważne','gleba':'Podłoże','substrat':'Podłoże' },
+    headSyn: { 'wskazówki dotyczące pielęgnacji':'care','cena zawiera':'incl','w cenie zawarte':'incl','w cenie':'incl','wymiary':'dims','sposób użycia':'use','szczegóły produktu':'skip' },
+    factSyn: { 'wysokość drzewka':'h','rozmiar doniczki':'pot','długość doniczki':'pot' },
+    dimK: [['dług','Długość'],['szer','Szerokość'],['wys','Wysokość'],['śred','Średnica'],['sred','Średnica'],['głęb','Głębokość']],
+    uniq: 'Bonsai jest jedyne w swoim rodzaju i wygląda dokładnie tak, jak na zdjęciu.', uniqRe: /jedyne w swoim rodzaju|wygląda dokładnie tak|jest unikaln/i,
+    discRe: /może (się )?(nieznacznie |nieco |trochę )?(się )?różnić/i, noteText: 'Bonsai może nieznacznie różnić się od tego przedstawionego na zdjęciu – kształtem gałęzi, układem i gęstością liści.',
+    delRe: /dostaw|kurier|wysyłk/i, decimal: ',', q: ['„', '”'],
+    inclP: ['Drzewko bonsai w doniczce ceramicznej', 'Drzewko bonsai w doniczce plastikowej', 'Podstawka'], loc: ['Bonsai na zewnątrz', 'Bonsai do wnętrz', 'Bonsai'], flowerL: 'Kwitnące', japanL: 'Z Japonii' },
+  de: { care: 'Pflege', incl: 'Der Preis beinhaltet', imp: 'Gut zu wissen', note: 'Hinweis', term: 'Lieferzeit', dims: 'Außenmaße', use: 'Anwendung',
+    h: 'Baumhöhe', pot: 'Topflänge', fit: 'Geeignet für', qty: 'Menge', mat: 'Material',
+    keys: ['Standort','Licht','Bewässerung','Boden','Düngung','Schnitt','Umtopfen','Überwinterung','Blüte','Wichtig'],
+    keySyn: { 'gießen':'Bewässerung','luftfeuchtigkeit':'Bewässerung','substrat':'Boden','erde':'Boden','düngen':'Düngung','schneiden':'Schnitt','rückschnitt':'Schnitt','winterpflege':'Überwinterung','temperatur':'Überwinterung','besonderheit':'Wichtig' },
+    headSyn: { 'pflegehinweise':'care','im preis enthalten':'incl','im preis inbegriffen':'incl','maße':'dims','produktdetails':'skip' },
+    factSyn: { 'höhe':'h','topfgröße':'pot','topfdurchmesser':'pot' },
+    dimK: [['läng','Länge'],['lang','Länge'],['breit','Breite'],['höh','Höhe'],['topfhöh','Höhe'],['durchm','Durchmesser'],['tief','Tiefe']],
+    uniq: 'Der Bonsai ist ein Unikat und sieht genau so aus wie auf dem Foto.', uniqRe: /ist ein Unikat|einzigartig und sieht genau|sieht genau ?so aus wie auf dem Foto/i,
+    discRe: /(leicht|geringfügig) (vom|von dem)|kann .{0,80}abweichen/i, noteText: 'Der Bonsai kann hinsichtlich Astform, Blattanordnung und Blattdichte leicht vom Foto abweichen.',
+    delRe: /lieferung|versand|zustellung/i, decimal: ',', q: ['„', '“'],
+    inclP: ['Bonsai-Baum im Keramiktopf', 'Bonsai-Baum im Kunststofftopf', 'Untersetzer'], loc: ['Gartenbonsai', 'Zimmerbonsai', 'Bonsai'], flowerL: 'Blühend', japanL: 'Aus Japan' },
+};
+const SPECIES = [
+  { code: 'azalea', lt: 'Azalija', kw: ['azalij', 'satsuki', 'rhodod', 'azali', 'azalee'], cat: { lt: 209690457, pl: 210041791, de: 210041787 }, place: 'out', flower: true },
+  { code: 'maple', lt: 'Klevas', kw: ['klev', 'acer', 'klon', 'ahorn', 'triskiaut'], cat: { lt: 209702841, pl: 210042301, de: 163190061 }, place: 'out' },
+  { code: 'elm', lt: 'Guoba / zelkova', kw: ['guob', 'chinese elm', 'ulmus', 'zelkov', 'wiąz', 'wiaz', 'ulme'], cat: { lt: 209702842, pl: 210041525, de: 163198302 }, place: 'both' },
+  { code: 'pine', lt: 'Pušis', kw: ['pušis', 'pusis', 'pinus', 'sosn', 'kiefer'], cat: { lt: 160891046, pl: 209928636, de: 163190060 }, place: 'out' },
+  { code: 'ficus', lt: 'Fikusas', kw: ['ficus', 'fikus'], cat: { lt: 160883533, pl: 209923624, de: 163200071 }, place: 'in' },
+  { code: 'araucaria', lt: 'Araukarija', kw: ['araukar', 'araucar'], cat: { lt: 209690458, pl: 210041792, de: 210042295 }, place: 'in' },
+  { code: 'wisteria', lt: 'Visterija', kw: ['visterij', 'wister', 'glicyn', 'glyzin'], cat: { lt: 209690459, pl: 210042302, de: 210041523 }, place: 'out', flower: true },
+  { code: 'juniper', lt: 'Kadagys', kw: ['kadag', 'juniper', 'jałow', 'jalow', 'wacholder'], cat: { lt: 209690460, pl: 210042303, de: 163190824 }, place: 'out' },
+  { code: 'carmona', lt: 'Karmona', kw: ['carmona', 'karmon'], cat: { de: 163190825 }, place: 'in', flower: true },
+  { code: 'ligustrum', lt: 'Ligustras', kw: ['ligustr', 'liguster'], cat: { de: 163200073 }, place: 'in' },
+];
+const speciesOf = (text) => { const t = norm(text || ''); return SPECIES.find(s => s.kw.some(k => t.includes(norm(k)))) || null; };
+const JAPAN_RE = /japon|japan|japoni|aus japan|z japonii/i;
+const TYPE_LT = { tree: 'Medelis', pot: 'Vazonas, lėkštutė', care: 'Trąšos, gruntas, viela', tool: 'Įrankis', other: 'Kitas priedas', gift: 'Dovanų kuponas' };
+const AREAS = ['General → Name', 'General → SKU ir svoris', 'General → Nuotraukos', 'General → Kaina', 'General → Likutis', 'General → Aprašymas', 'General → Kategorijos', 'General → Juostelė ir paantraštė', 'Options', 'Shipping & Pickup', 'Related Products'];
+
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const low = (s) => String(s).toLocaleLowerCase('lt').trim();
+const norm = (s) => low(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+const nmap = (o) => { const m = {}; for (const k in o) m[norm(k)] = o[k]; return m; };
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const money = (v, st) => Number(v).toLocaleString('lt-LT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + STORES[st].cur;
+const pl = (n, f) => { const a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? f[0] : a >= 2 && a <= 9 && !(b >= 12 && b <= 19) ? f[1] : f[2]}`; };
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F1E6}-\u{1F1FF}]/u;
+
+function parseLink(raw, forced) {
+  const s = raw.trim(); let store = forced !== 'auto' ? forced : null, id = null;
+  const sid = s.match(/store\/(\d+)/); if (sid && !store) store = Object.keys(STORES).find(k => String(STORES[k].sid) === sid[1]) || null;
+  if (!store) store = Object.keys(STORES).find(k => s.includes(STORES[k].dom)) || null;
+  const m = s.match(/[#&?]?product:?id=(\d+)/i) || s.match(/[?&#]id=(\d+)/i) || s.match(/-p(\d{6,})(?:[/?#]|$)/) || s.match(/\/p\/(\d{6,})/) || s.match(/^(\d{6,})$/);
+  if (m) id = m[1];
+  return { store: store || 'lt', id, guessed: !store };
+}
+async function api(st, path) {
+  const S = STORES[st], sep = path.includes('?') ? '&' : '?';
+  const r = await fetch(`https://app.ecwid.com/api/v3/${S.sid}/${path}${sep}token=${S.tok}`);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// ---------- aprašymo skaitymas ----------
+function toLines(html) {
+  let s = String(html || '').replace(/\r/g, '');
+  s = s.replace(/<(p|div|ul|ol|h\d|blockquote|tr)\b[^>]*>/gi, '\n').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d|ul|ol|tr|blockquote)>/gi, '\n').replace(/<li[^>]*>/gi, '\n• ');
+  s = s.replace(/<[^>]+>/g, '');
+  const t = document.createElement('textarea'); t.innerHTML = s; s = t.value.replace(/ /g, ' ');
+  return s.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).filter(l => l && l !== '•');
+}
+function headKey(d, text) { // grąžina [raktas, ar sinonimas] arba null
+  const t = norm(text.replace(/\s*:\s*$/, ''));
+  for (const k of ['care', 'incl', 'imp', 'dims', 'use']) if (t === norm(d[k])) return [k, text.replace(/\s*:\s*$/, '').trim() !== d[k]];
+  const hs = nmap(d.headSyn); if (hs[t]) return [hs[t], true];
+  return null;
+}
+function factMatch(d, text) {
+  const m = text.match(/^([^:]{2,40}?)\s*:\s*(.+)$/); if (!m) return null;
+  const k = norm(m[1]);
+  for (const f of ['h', 'pot', 'term', 'fit', 'qty', 'mat']) if (k === norm(d[f])) return { f, v: m[2], syn: m[1].trim() !== d[f], raw: m[1] };
+  const fs = nmap(d.factSyn); if (fs[k]) return { f: fs[k], v: m[2], syn: true, raw: m[1] };
+  return null;
+}
+function normCm(v, d) {
+  return v.replace(/(\d)\s*[-–]\s*(\d)/g, '$1–$2').replace(/(\d)\.(\d)/g, '$1' + d.decimal + '$2').replace(/(\d)\s*(cm|mm|ml|l|g|kg|m)\b/g, '$1 $2').trim();
+}
+function dimKey(d, raw) {
+  const k = norm(raw);
+  for (const [p, n] of d.dimK) { const q = norm(p); if (k.startsWith(q) || k.includes(' ' + q)) return n; }
+  return null;
+}
+function analyzeDesc(html, lg, type, qty, unlimited) {
+  const d = D[lg], L = toLines(html), out = [], add = (lvl, t, s) => out.push({ area: 'General → Aprašymas', lvl, t, s });
+  const R = { about: [], care: [], facts: {}, incl: [], imp: [], lost: [], dims: [], use: [], uniq: false, disc: null, note: null, delivery: [], headings: {}, careLoose: false };
+  let mode = 'about', idx = 0;
+  for (const raw of L) {
+    idx++;
+    const li = raw.startsWith('• '), t = li ? raw.slice(2).trim() : raw;
+    const hk = !li ? headKey(d, t) : null;
+    if (hk && /:\s*$|^[^:]+$/.test(t)) {
+      if (hk[0] === 'skip') { mode = 'about'; continue; }
+      R.headings[hk[0]] = true; mode = hk[0];
+      if (hk[1]) add('err', `Antraštė „${t.replace(/:$/, '')}“ → rašykite „${d[hk[0]]}:“`, 'Kodas atpažįsta tik tikslų žodį.');
+      else if (!/:\s*$/.test(t)) add('err', `Po antraštės „${d[hk[0]]}“ trūksta dvitaškio`, `Turi būti „${d[hk[0]]}:“`);
+      continue;
+    }
+    // antraštė ir tekstas vienoje eilutėje („Naudojimas: prieš naudojimą…“)
+    const inl = t.match(/^([^:]{3,40}):\s*(.+)$/);
+    if (!li && inl) {
+      const k2 = headKey(d, inl[1]);
+      if (k2 && (k2[0] === 'use' || k2[0] === 'imp' || k2[0] === 'dims' || k2[0] === 'incl' || k2[0] === 'care')) {
+        R.headings[k2[0]] = true; mode = k2[0];
+        add('err', `„${inl[1]}:“ ir tekstas vienoje eilutėje`, `Antraštę „${d[k2[0]]}:“ palikite atskiroje eilutėje, o tekstą – po ja${k2[0] === 'use' ? ' (žingsniai – sąrašu)' : ''}.`);
+        if (k2[0] === 'use') inl[2].split(/(?<=[.!])\s+(?=\S)/).forEach(x => R.use.push(x.charAt(0).toLocaleUpperCase() + x.slice(1))); else if (k2[0] === 'imp') R.imp.push(inl[2]); else if (k2[0] === 'dims') R.lost.push(inl[2]); else R.lost.push(inl[2]);
+        continue;
+      }
+    }
+    const fm = factMatch(d, t);
+    if (fm && !(mode === 'care' && li && d.keys.map(norm).includes(norm(fm.raw)))) {
+      if (['h', 'pot'].includes(fm.f) && type !== 'tree' && mode === 'dims') { /* vazono aukštis matmenyse */ }
+      else {
+        R.facts[fm.f] = normCm(fm.v, d);
+        if (fm.syn) add('err', `„${fm.raw}:“ → rašykite „${d[fm.f]}:“`, 'Kodas atpažįsta tik tikslų žodį.');
+        if (li) add('err', `„${d[fm.f]}:“ parašyta sąraše`, 'Faktai – atskiromis eilutėmis, ne su taškeliu.');
+        if (['h', 'pot'].includes(fm.f) && normCm(fm.v, d) !== fm.v.trim()) add('warn', `„${d[fm.f]}: ${fm.v}“ → „${normCm(fm.v, d)}“`, 'Skaičius, tarpas, cm; intervalas su brūkšniu „–“.');
+        if (['h', 'pot'].includes(fm.f)) mode = 'x';
+        continue;
+      }
+    }
+    const nm = t.match(new RegExp('^' + reEsc(d.note) + '\\s*:\\s*(.+)$', 'i'));
+    if (nm) { R.note = nm[1]; R.noteIdx = idx; continue; }
+    if (d.uniqRe.test(t)) { R.uniq = true; R.uniqText = t; continue; }
+    if (d.discRe.test(t) && t.length < 260) { R.disc = { t, first: R.about.length === 0, idx }; continue; }
+    if (d.delRe.test(t) && (mode === 'incl' || /\d\s*[-–]\s*\d|nemokam|darmow|kostenlos|gratis/i.test(t))) { R.delivery.push(t); continue; }
+    if (mode === 'about') {
+      const ck = t.match(/^([^:]{2,25}):\s*(.+)$/);
+      if (ck && (d.keys.map(norm).includes(norm(ck[1])) || nmap(d.keySyn)[norm(ck[1])])) { R.careLoose = true; R.care.push(t); continue; }
+      R.about.push(t);
+    } else if (mode === 'care') {
+      if (li || /^[^:]{2,25}:\s*\S/.test(t)) { R.care.push(t); if (!li) R.carePlain = true; } else R.lost.push(t);
+    } else if (mode === 'incl') { if (li) R.incl.push(t); else R.lost.push(t); }
+    else if (mode === 'imp') R.imp.push(t);
+    else if (mode === 'dims') { if (/:\s*[\d.,]/.test(t)) { R.dims.push(t); if (!li) R.dimsPlain = true; } else R.lost.push(t); }
+    else if (mode === 'use') { R.use.push(t); if (!li) R.usePlain = true; }
+    else R.lost.push(t);
+  }
+  // priežiūros punktai
+  const careOut = [];
+  for (const c of R.care) {
+    const m = c.match(/^([^:–—]{2,30}?)\s*([:–—]|\.\s)\s*(.+)$/);
+    if (!m) { add('err', `Priežiūros punktas be rakto: „${c.slice(0, 60)}…“`, `Pradėkite raktu, pvz., „${d.keys[1]}:“.`); careOut.push([null, c]); continue; }
+    let key = m[1].trim(); const sep = m[2].trim();
+    if (sep !== ':') add('err', `„${key} ${sep} …“ → po rakto dvitaškis`, `Turi būti „${key}: …“`);
+    const exact = d.keys.find(k => norm(k) === norm(key)), ks = nmap(d.keySyn);
+    if (exact) { if (exact !== key) add('err', `Raktas „${key}“ → „${exact}“`, 'Rašykite tiksliai, su lietuviškomis raidėmis.'); key = exact; }
+    else if (ks[norm(key)]) { add('err', `Raktas „${key}“ → „${ks[norm(key)]}“`, 'Kodas atpažįsta tik raktus iš sąrašo – kitaip neatsiras ikona.'); key = ks[norm(key)]; }
+    else add('warn', `Nežinomas raktas „${key}“`, `Galimi: ${d.keys.join(', ')}. Kitaip – rašykite po „${d.imp}:“.`);
+    careOut.push([key, m[3].trim()]);
+  }
+  // sulipę punktai („… fördern Überwinterung: …“)
+  for (let i = 0; i < careOut.length; i++) {
+    const [k, v] = careOut[i]; if (!v) continue;
+    for (const k2 of d.keys) {
+      if (k2 === k) continue;
+      const m2 = v.match(new RegExp('(^|[\\s.;,])(' + reEsc(k2) + ')\\s*:\\s*', 'i'));
+      if (m2 && m2.index > 0) {
+        add('err', `Sulipę punktai: „${k2}:“ yra punkto „${k || '…'}“ viduje`, `„${k2}:“ turi būti atskiras punktas.`);
+        careOut.splice(i, 1, [k, v.slice(0, m2.index).trim().replace(/([^.!?])$/, '$1.')], [k2, v.slice(m2.index + m2[0].length).trim()]);
+        break;
+      }
+    }
+  }
+  R.careOut = careOut;
+  if (R.careLoose) add('err', `Priežiūros punktai be antraštės „${d.care}:“`, `Prieš juos įrašykite atskirą eilutę „${d.care}:“ ir sudėkite punktus sąrašu (•).`);
+  if (R.carePlain) add('err', 'Priežiūros punktai ne sąraše', 'Pažymėkite punktus ir spauskite Ecwid sąrašo mygtuką (•).');
+  // tipui būdingi reikalavimai
+  if (!R.about.length) add('err', 'Nėra įžangos', 'Aprašymas turi prasidėti 1–3 pastraipomis apie prekę – pirmą sakinį mato Google.');
+  if (type === 'tree') {
+    if (!R.headings.care && !R.careLoose) add('err', `Nėra „${d.care}:“`, 'Priežiūros kortelės puslapyje neatsiras.');
+    else if (careOut.length < 4) add('warn', `„${d.care}:“ – tik ${pl(careOut.length, ['punktas', 'punktai', 'punktų'])}`, 'Rekomenduojama bent 4.');
+    else if (!out.some(o => /Raktas|rakto|raktas/.test(o.t))) add('ok', `„${d.care}:“ – ${pl(careOut.length, ['punktas', 'punktai', 'punktų'])} su raktais`);
+    if (!R.facts.h) add('warn', `Nėra „${d.h}:“`, 'Faktų juostoje nebus aukščio.'); else if (!out.some(o => o.t.startsWith(`„${d.h}:`))) add('ok', `${d.h}: ${R.facts.h}`);
+    if (!R.facts.pot) add('warn', `Nėra „${d.pot}:“`, 'Faktų juostoje nebus vazono.'); else if (!out.some(o => o.t.includes(`„${d.pot}:`))) add('ok', `${d.pot}: ${R.facts.pot}`);
+    if (!R.headings.incl) add('warn', `Nėra „${d.incl}:“`, 'Pirkėjas nematys, kas siuntoje.');
+    // vienetinis / serijinis
+    if (R.uniq && (R.disc || R.note)) add('err', 'Unikalumo sakinys ir „gali skirtis“ kartu', 'Jie prieštarauja vienas kitam. Vienetiniam paliekamas unikalumo sakinys, serijiniam – „' + d.note + ':“ gale.');
+    if (R.uniq) {
+      if (R.uniqText !== d.uniq) add('warn', 'Unikalumo sakinys parašytas kitaip', `Rašykite žodis į žodį: „${d.uniq}“`);
+      if (unlimited || (qty != null && qty !== 1 && qty !== 0)) add('err', `Vienetinis, bet likutis – ${unlimited ? 'Unlimited' : qty}`, 'Vienetiniam likutis turi būti 1.');
+      if (!(R.disc || R.note)) add('ok', 'Vienetinis – puslapyje bus ženklas „Vienetinis“');
+    } else {
+      if (R.disc && R.disc.first) add('err', 'Įspėjimas „gali skirtis“ aprašymo pradžioje', `Jį mato Google. Perkelkite į galą: „${d.note}: …“`);
+      else if (R.disc) add('err', `Įspėjimas be „${d.note}:“`, `Perkelkite į galą ir pradėkite žodžiu „${d.note}:“`);
+      else if (R.note && R.noteIdx < L.length) add('warn', `„${d.note}:“ ne pačioje pabaigoje`, 'Perkelkite į aprašymo galą.');
+      else if (R.note) add('ok', `„${d.note}:“ gale`);
+      else if (qty == null || qty > 1 || unlimited) add('warn', `Nėra „${d.note}: …“`, `Serijiniam gale pridėkite: „${d.note}: ${d.noteText}“`);
+      if (qty === 1 && !unlimited) add('warn', 'Likutis 1, bet nėra unikalumo sakinio', `Jei medelis vienetinis – po įžangos įrašykite „${d.uniq}“. Jei serijinis – patikrinkite likutį.`);
+    }
+  }
+  if (type === 'pot' || type === 'tool') {
+    if (!R.headings.dims) {
+      const glued = toLines(html).join(' ');
+      const found = []; const re = /([A-Za-zĄ-žÄÖÜäöüßŁłŚśŹźŻżŃńĆćÓóĘęĄą ]{3,30}?)\s*:\s*([\d.,]+\s*(?:cm|mm))/g; let m;
+      while ((m = re.exec(glued))) { const k = dimKey(d, m[1]); if (k && !found.some(f => f[0] === k)) found.push([k, normCm(m[2], d)]); }
+      R.dimsFound = found;
+      add(type === 'pot' ? 'err' : 'warn', `Nėra „${d.dims}:“ su sąrašu`, `Matmenis surašykite sąrašu po antrašte „${d.dims}:“: ${[...new Set(d.dimK.map(x => x[1]))].join(', ')}.`);
+    } else {
+      R.dimsFound = R.dims.map(x => { const m = x.match(/^([^:]+):\s*(.+)$/); return m ? [dimKey(d, m[1]) || m[1].trim(), normCm(m[2], d), m[1].trim()] : null; }).filter(Boolean);
+      R.dimsFound.forEach(f => { if (f[2] && f[2] !== f[0]) add('err', `Matmuo „${f[2]}“ → „${f[0]}“`, 'Kodas atpažįsta tik tikslius žodžius.'); });
+      if (R.dimsPlain) add('err', 'Matmenys ne sąraše', 'Pažymėkite juos ir spauskite sąrašo mygtuką (•).');
+      if (!out.some(o => o.lvl === 'err' && /Matm|matm/.test(o.t))) add('ok', `„${d.dims}:“ – ${pl(R.dimsFound.length, ['matmuo', 'matmenys', 'matmenų'])}`);
+    }
+  }
+  if (type === 'care') {
+    if (!R.facts.fit) add('warn', `Nėra „${d.fit}:“`, 'Faktų juostoje nebus, kam tinka.');
+    if (!R.facts.qty) add('warn', `Nėra „${d.qty}:“`, 'Faktų juostoje nebus kiekio (ml, g…).');
+    if (!R.headings.use) add('warn', `Nėra „${d.use}:“`, 'Naudojimo žingsniai – sąrašu po šia antrašte.');
+    else if (R.usePlain) add('err', `„${d.use}:“ žingsniai ne sąraše`, 'Kiekvieną žingsnį – atskiru punktu (•).');
+  }
+  // bendros
+  if (R.delivery.length) add('err', 'Aprašyme parašytas pristatymas', `Ištrinkite: „${R.delivery[0].slice(0, 70)}“. Puslapis pristatymą rodo pats.${R.delivery.length > 1 ? ` (dar ${R.delivery.length - 1})` : ''}`);
+  if (R.lost.length) add('err', 'Tekstas be antraštės – puslapyje nebus rodomas', `Pvz.: „${R.lost[0].slice(0, 80)}…“ Perkelkite po „${d.imp}:“ ir sutrumpinkite iki 2–3 sakinių.`);
+  if (R.imp.join(' ').split(/[.!?](\s|$)/).filter(x => x && x.trim().length > 3).length > 4) add('warn', `„${d.imp}:“ – per ilgas`, 'Sutrumpinkite iki 2–3 sakinių.');
+  if (EMOJI.test(html)) add('warn', 'Aprašyme yra emoji', 'Ištrinkite – aprašyme jų nenaudojame.');
+  if (/style\s*=\s*"[^"]*(color|font-size|font-family|background)|<font/i.test(html)) add('warn', 'Svetimas formatavimas (spalvos ar šriftai)', 'Tekstą iš kitur įklijuokite be formatavimo: ⌥⇧⌘V.');
+  const glue = L.join(' ').match(/[a-ząčęėįšųūžäöüßłńóśźżć]{2}[.!?][A-ZĄČĘĖĮŠŲŪŽÄÖÜŁŚŹŻĆ][a-ząčęėįšųūž]/);
+  if (glue) add('warn', 'Sulipę sakiniai', `Po taško trūksta tarpo: „…${glue[0]}…“`);
+  if (/,,|''/.test(L.join(' '))) add('warn', 'Kabutės ,,…\'\'', lg === 'pl' ? 'Rašykite „…”.' : 'Rašykite „…“.');
+  R.issues = out; return R;
+}
+function fixedHtml(R, lg, type, qty) {
+  const d = D[lg], p = [], E = esc;
+  R.about.forEach(a => p.push(`<p>${E(a)}</p>`));
+  const keepUniq = type === 'tree' && R.uniq && (qty == null || qty <= 1);
+  if (keepUniq) p.push(`<p>${E(d.uniq)}</p>`);
+  if (type === 'tree' && R.careOut.length) p.push(`<p><strong>${E(d.care)}:</strong></p><ul>${R.careOut.map(([k, v]) => `<li>${k ? `<strong>${E(k)}:</strong> ` : ''}${E(v.charAt(0).toLocaleLowerCase('lt') === v.charAt(0) || !k ? v : v)}</li>`).join('')}</ul>`);
+  if (type === 'tree') { if (R.facts.h) p.push(`<p>${E(d.h)}: ${E(R.facts.h)}</p>`); if (R.facts.pot) p.push(`<p>${E(d.pot)}: ${E(R.facts.pot)}</p>`); }
+  if ((type === 'pot' || type === 'tool') && (R.dimsFound || []).length) p.push(`<p><strong>${E(d.dims)}:</strong></p><ul>${R.dimsFound.map(f => `<li><strong>${E(f[0])}:</strong> ${E(f[1])}</li>`).join('')}</ul>`);
+  if (type === 'tool' && R.facts.mat) p.push(`<p>${E(d.mat)}: ${E(R.facts.mat)}</p>`);
+  if (type === 'care') { if (R.facts.fit) p.push(`<p>${E(d.fit)}: ${E(R.facts.fit)}</p>`); if (R.facts.qty) p.push(`<p>${E(d.qty)}: ${E(R.facts.qty)}</p>`);
+    if (R.use.length) p.push(`<p><strong>${E(d.use)}:</strong></p><ul>${R.use.map(u => `<li>${E(u)}</li>`).join('')}</ul>`); }
+  if (R.facts.term) p.push(`<p>${E(d.term)}: ${E(R.facts.term)}</p>`);
+  const incl = R.incl.filter(i => !d.delRe.test(i));
+  if (incl.length) p.push(`<p><strong>${E(d.incl)}:</strong></p><ul>${incl.map(i => `<li>${E(i)}</li>`).join('')}</ul>`);
+  const imp = [...R.imp, ...R.lost];
+  if (imp.length) p.push(`<p><strong>${E(d.imp)}:</strong></p>${imp.map(i => `<p>${E(i)}</p>`).join('')}`);
+  if (type === 'tree' && !keepUniq) {
+    let n = R.note || (R.disc ? R.disc.t.replace(new RegExp('^' + reEsc(d.note) + '\\s*:\\s*', 'i'), '') : null) || d.noteText;
+    p.push(`<p>${E(d.note)}: ${E(n)}</p>`);
+  }
+  return p.join('');
+}
+
+// ---------- visa prekė ----------
+function typeOf(p, st) {
+  if (p.isGiftCard) return 'gift';
+  const c = new Set(p.categoryIds || []), C = STORES[st].cat, has = (arr) => arr.some(x => c.has(x));
+  if (has(C.out) || has(C.inn) || has(C.trees) || has(C.species) || has(C.sets)) return 'tree';
+  if (has(C.pots)) return 'pot'; if (has(C.care)) return 'care'; if (has(C.tools)) return 'tool';
+  if (has(C.acc) || has(C.other)) return 'other';
+  return guessType(p.description || '', st);
+}
+function guessType(html, st) {
+  const d = D[st], t = toLines(html).join('\n');
+  if (new RegExp(reEsc(d.care) + '|' + reEsc(d.h), 'i').test(t)) return 'tree';
+  if (new RegExp(reEsc(d.use) + '|' + reEsc(d.qty) + '\\s*:', 'i').test(t)) return 'care';
+  if (new RegExp(reEsc(d.dims), 'i').test(t)) return 'pot';
+  return 'other';
+}
+function analyzeProduct(p, st, cats, rel) {
+  const C = STORES[st].cat, d = D[st], N = CATNAME[st], out = [], add = (area, lvl, t, s) => out.push({ area, lvl, t, s });
+  const type = typeOf(p, st), c = new Set(p.categoryIds || []), has = (arr) => arr.some(x => c.has(x));
+  // Name
+  const n = p.name || '';
+  if (EMOJI.test(n)) add(AREAS[0], 'err', 'Pavadinime yra emoji', 'Ištrinkite emoji ir vėliavėles.');
+  if (/,,|''|"/.test(n)) add(AREAS[0], 'err', 'Kabutės ,,…\'\' arba "…"', st === 'pl' ? 'Rašykite „…”.' : 'Rašykite „…“.');
+  if (/\s{2,}/.test(n)) add(AREAS[0], 'warn', 'Dvigubas tarpas pavadinime');
+  if (n.length > 70) add(AREAS[0], 'warn', `Pavadinimas ilgas (${n.length} simb.)`, 'Rekomenduojama iki ~60.');
+  if (type === 'tree' && !/\bP\s?\d{2,3}(?!\d)/.test(n)) add(AREAS[0], 'warn', 'Pavadinime nėra P + vazono ilgio', 'Pvz., „… P20“.');
+  if (!out.some(o => o.area === AREAS[0])) add(AREAS[0], 'ok', 'Pavadinimas tvarkingas');
+  // SKU / svoris
+  if (!p.sku) add(AREAS[1], 'err', 'Nėra SKU'); else if (/^any\b/i.test(p.sku)) add(AREAS[1], 'warn', `SKU „${p.sku}“`, 'SKU turi būti unikalus prekės kodas.'); else add(AREAS[1], 'ok', `SKU: ${p.sku}`);
+  if (type !== 'gift') { if (!p.weight) add(AREAS[1], 'warn', 'Svoris – 0', type === 'tree' ? 'Įrašykite svorį kg (su vazonu).' : 'Įrašykite svorį kg.'); else add(AREAS[1], 'ok', `Svoris: ${String(p.weight).replace('.', ',')} kg`); }
+  // nuotraukos
+  const imgs = ((p.media || {}).images || []).length;
+  if (imgs === 0) add(AREAS[2], 'err', 'Nėra nuotraukų');
+  else if (imgs < 4 && type === 'tree') add(AREAS[2], 'warn', `Tik ${imgs} nuotr.`, 'Medeliui – 4–10 nuotraukų.');
+  else if (imgs > 12) add(AREAS[2], 'warn', `${imgs} nuotr.`, 'Užtenka 4–10.');
+  else add(AREAS[2], 'ok', `${imgs} nuotr.`);
+  add(AREAS[2], 'info', 'Patikrinkite akimis', 'Pirmoji – visas medelis šviesiame fone, be užrašų; nuotraukos sutrauktos (ne kelių MB PNG).');
+  // kaina
+  if (p.compareToPrice) add(AREAS[3], 'warn', `„Compare to“ – ${money(p.compareToPrice, st)}`, 'Puslapyje bus perbraukta kaina ir „−X %“. Palikite tik tikrai akcijai ir užpildykite „Lowest price before discount“.');
+  else add(AREAS[3], 'ok', `Kaina: ${money(p.price, st)}, be akcijos`);
+  // likutis
+  if (p.unlimited) add(AREAS[4], type === 'tree' ? 'err' : 'warn', 'Likutis – Unlimited', 'Įrašykite tikrą kiekį.');
+  else add(AREAS[4], p.quantity === 0 ? 'warn' : 'ok', `Likutis: ${p.quantity}`);
+  add(AREAS[4], 'info', '„When out of stock“ patikrinkite patys', 'Vienetiniam – Hide from storefront, serijiniam ir priedams – Show on storefront. Ecwid šio nustatymo neatiduoda.');
+  // aprašymas
+  let R = null;
+  if (['tree', 'pot', 'care', 'tool'].includes(type)) { R = analyzeDesc(p.description, st, type, p.unlimited ? null : p.quantity, p.unlimited); out.push(...R.issues); }
+  else if (type === 'other') add(AREAS[5], 'info', 'Kitas priedas', `1–2 sakiniai, kas tai; matmenys – po „${d.dims}:“ sąrašu.`);
+  // kategorijos
+  const enabled = new Set(cats.map(x => x.id));
+  const off = [...c].filter(x => !enabled.has(x));
+  if (off.length) add(AREAS[6], 'err', `Išjungta (pilka) kategorija – ${off.length}`, 'Greičiausiai sena akcijos kategorija (pvz., „Black Friday“). Išimkite per „Manage Categories“.');
+  add(AREAS[6], 'info', 'Pilkas (išjungtas) kategorijas patikrinkite patys', 'Ecwid jų neatiduoda. Jei sąraše yra pilka akcijos kategorija (pvz., „Black Friday“) – išimkite.');
+  if (type === 'tree') {
+    if (!has(C.out) && !has(C.inn)) add(AREAS[6], 'err', `Trūksta ${N.loc}`, 'Privaloma kiekvienam medeliui – iš jos puslapis rodo „Vieta“.'); else add(AREAS[6], 'ok', 'Vietos kategorija yra');
+    if (!has(C.trees)) add(AREAS[6], 'err', `Trūksta ${N.trees}`, 'Privaloma – iš jos sudarytas meniu.'); else add(AREAS[6], 'ok', `${N.trees} yra`);
+    if (!has(C.species)) add(AREAS[6], 'info', 'Nėra rūšies kategorijos', 'Jei rūšiai kategorija yra (azalijos, klevai…) – pridėkite.');
+    if (p.defaultCategoryId && !C.out.concat(C.inn).includes(p.defaultCategoryId)) add(AREAS[6], 'warn', 'Default kategorija – ne vietos kategorija', `Medeliui Default turi būti ${N.loc}.`);
+  } else if (type !== 'gift' && !has(C.acc) && !c.size) add(AREAS[6], 'err', 'Prekė be kategorijos');
+  else if (!off.length) add(AREAS[6], 'ok', 'Kategorijos tvarkingos');
+  // juostelė
+  if (p.ribbon && p.ribbon.text) add(AREAS[7], 'warn', `Juostelė „${p.ribbon.text}“`, 'Ar akcija dar vyksta? Jei ne – „Remove this ribbon“.');
+  else add(AREAS[7], 'ok', 'Juostelės nėra');
+  // options
+  (p.options || []).forEach(o => {
+    if (!['RADIO', 'SWATCHES', 'SIZE'].includes(o.type)) add(AREAS[8], 'warn', `„${o.name}“ – tipas ${o.type}`, 'Rinkitės Radio Buttons.');
+    const ch = (o.choices || []).map(x => x.text);
+    if (st === 'lt' && ch.some(x => /^(Juodas|Baltas|Žalias|Mėlynas|Rudas|Pilkas|Raudonas)$/.test(x))) add(AREAS[8], 'warn', `„${o.name}“: ${ch.join(', ')}`, 'Reikšmės – moteriška gimine: Juoda, Balta, Žalia…');
+    else add(AREAS[8], 'ok', `„${o.name}“: ${pl(ch.length, ['reikšmė', 'reikšmės', 'reikšmių'])}`);
+  });
+  if (!(p.options || []).length) add(AREAS[8], 'ok', 'Pasirinkimų nėra');
+  // shipping
+  if (p.isShippingRequired === false) add(AREAS[9], 'err', 'Išjungta „Requires shipping or pickup“', 'Įjunkite – kitaip krepšelyje gali nebūti pristatymo.');
+  else add(AREAS[9], 'ok', 'Requires shipping – įjungta');
+  if (p.hasFreeShipping) add(AREAS[9], 'warn', 'Free shipping šiai prekei', 'Ar tai suderinta? Puslapis rašys „Pristatymas nemokamai“.');
+  // related
+  const ids = ((p.relatedProducts || {}).productIds) || [];
+  if (rel) {
+    const byId = new Map(rel.map(x => [x.id, x]));
+    const offR = ids.filter(i => !byId.get(i) || byId.get(i).enabled === false);
+    if (offR.length) add(AREAS[10], 'err', `Išjungtos prekės sąraše – ${offR.length}`, 'Pašalinkite jas (šiukšliadėžė).');
+    const isTree = (x) => typeOf({ categoryIds: x.categoryIds || [], description: '' }, st) === 'tree';
+    const live = ids.map(i => byId.get(i)).filter(x => x && x.enabled !== false);
+    const tr = live.filter(isTree), acc = live.filter(x => !isTree(x));
+    if (type === 'tree') {
+      if (!acc.length) add(AREAS[10], 'warn', 'Nėra priedų', 'Pridėkite 2–3: trąšos, žirklutės, gruntas. Kitaip puslapis parinks pats.'); else add(AREAS[10], 'ok', `Priedai: ${acc.length} (rodomi pirmi 3)`);
+      if (!tr.length) add(AREAS[10], 'warn', 'Nėra panašių medelių', 'Pridėkite 2–4 tos pačios rūšies. Kitaip puslapis parinks pats.'); else add(AREAS[10], 'ok', `Medeliai: ${tr.length} (rodomi pirmi 4)`);
+    } else if (!ids.length) add(AREAS[10], 'warn', 'Susijusių prekių nėra', 'Priedui – medeliai, kuriems jis tinka, ir 1–2 kiti priedai.');
+    else add(AREAS[10], 'ok', `Susijusių prekių: ${live.length}`);
+  } else if (!ids.length) add(AREAS[10], 'warn', 'Susijusių prekių nėra');
+  add(AREAS[10], 'info', 'Išjungtų prekių sąraše tikrintuvas nemato', 'Ecwid sąraše pilkas (Disabled) prekes pašalinkite patys.');
+  return { type, items: out, R };
+}
+
+// ---------- vaizdas ----------
+
+
+// ================= bendri =================
+const ICON = { err: '✕', warn: '!', ok: '✓', info: 'i' };
+const CARE_SVG = [
+  '<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
+  '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  '<path d="M3 10h18M3 14h18M5 18h14M7 6h10"/>',
+  '<path d="M12 21v-8M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
+  '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>',
+  '<path d="M5 9h14l-2 11H7L5 9zM3 9h18M12 9V4"/>',
+  '<path d="M12 2v20M4 6l16 12M20 6L4 18"/>',
+  '<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C12 6 14 4 12 3c-2 1 0 3 0 6.5zM14.5 12c3.5 0 5.5 2 6.5 0-1-2-3 0-6.5 0zM12 14.5c0 3.5-2 5.5 0 6.5 2-1 0-3 0-6.5zM9.5 12C6 12 4 10 3 12c1 2 3 0 6.5 0z"/>',
+  '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+];
+const svg = (i) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CARE_SVG[i] || CARE_SVG[9]}</svg>`;
+const cache = {};
+async function cached(key, fn) { if (!cache[key]) cache[key] = fn().catch(e => { delete cache[key]; throw e; }); return cache[key]; }
+async function apiAll(st, query, onProgress) {
+  let off = 0, items = [], total = 1;
+  while (off < total) {
+    const r = await api(st, `${query}${query.includes('?') ? '&' : '?'}limit=100&offset=${off}`);
+    items = items.concat(r.items || []); total = r.total || 0; off += (r.count || (r.items || []).length || 100);
+    if (onProgress) onProgress(items.length, total);
+    if (!(r.items || []).length) break;
+  }
+  return items;
+}
+const getCats = (st) => cached('cats' + st, () => api(st, 'categories?limit=100&responseFields=total,items(id,name,parentId,enabled)').then(r => r.items || []));
+const catName = (cats, id) => (cats.find(c => c.id === id) || {}).name || '';
+const LISTF = 'items(id,name,sku,price,compareToPrice,quantity,unlimited,categoryIds,defaultCategoryId,description,ribbon,isShippingRequired,hasFreeShipping,weight,options,relatedProducts,thumbnailUrl,isGiftCard,media(images(image160pxUrl)))';
+const getAll = (st, onP) => cached('all' + st, () => apiAll(st, `products?enabled=true&responseFields=total,count,${LISTF}`, onP));
+const getCatProducts = (st, cid) => cached(`cp${st}_${cid}`, () => apiAll(st, `products?category=${cid}&enabled=true&responseFields=total,count,items(id,name,sku,price,quantity,unlimited,inStock,thumbnailUrl,description,categoryIds)`));
+
+async function copyRich(el, msg) {
+  const html = el.innerHTML, text = el.innerText;
+  try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]); }
+  catch (e) { try { await navigator.clipboard.writeText(text); } catch (_) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch (__) {} } }
+  if (msg) { msg.classList.remove('hidden'); setTimeout(() => msg.classList.add('hidden'), 2200); }
+}
+async function copyText(text, msg) {
+  try { await navigator.clipboard.writeText(text); } catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (_) {} t.remove(); }
+  if (msg) { msg.classList.remove('hidden'); setTimeout(() => msg.classList.add('hidden'), 2200); }
+}
+const deepl = (from, to, text) => `https://www.deepl.com/translator#${from}/${to}/${encodeURIComponent(text).replace(/%2F/g, '%5C%2F')}`;
+const isTreeCats = (ids, st) => typeOf({ categoryIds: ids || [], description: '' }, st) === 'tree';
+
+// ================= rezultatų sąrašas =================
+function itemsHtml(items) {
+  const order = AREAS.filter(a => items.some(i => i.area === a));
+  return order.map(a => `<div class="area"><h3>${esc(a)}</h3>${items.filter(i => i.area === a).sort((x, y) => 'err warn info ok'.indexOf(x.lvl) - 'err warn info ok'.indexOf(y.lvl)).map(i =>
+    `<div class="it"><span class="ic i-${i.lvl}" aria-hidden="true">${ICON[i.lvl]}</span><div>${esc(i.t)}${i.s ? `<small>${esc(i.s)}</small>` : ''}</div></div>`).join('')}</div>`).join('');
+}
+const cnt = (items, l) => items.filter(i => i.lvl === l).length;
+function sumHtml(items) {
+  return `<div class="sum"><span class="pill p-err">Taisyti: ${cnt(items, 'err')}</span><span class="pill p-warn">Patikrinti: ${cnt(items, 'warn')}</span><span class="pill p-ok">Gerai: ${cnt(items, 'ok')}</span></div>`;
+}
+function recogHtml(R, st, type, p) {
+  const d = D[st]; if (!R) return '';
+  const chips = factChips(R, st, type, p);
+  const care = R.careOut.filter(c => c[0] && d.keys.includes(c[0])).map(c => c[0]);
+  const incl = R.incl.filter(i => !d.delRe.test(i));
+  const badge = type === 'tree' ? (R.uniq ? 'Vienetinis' : 'Serijinis') : '';
+  return `<div class="lbl">Faktų juosta</div><div class="chips">${chips.length ? chips.map(c => `<span class="chip"><i>${esc(c[0])}:</i> ${esc(c[1])}</span>`).join('') : '<span class="chip"><i>nieko</i></span>'}</div>
+    ${type === 'tree' ? `<div class="lbl">Priežiūros kortelės</div><div class="chips">${care.length ? care.map(c => `<span class="chip">${esc(c)}</span>`).join('') : '<span class="chip"><i>nieko</i></span>'}</div>` : ''}
+    ${incl.length ? `<div class="lbl">Į kainą įskaičiuota</div><div class="chips">${incl.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : ''}
+    ${R.use.length ? `<div class="lbl">${esc(d.use)}</div><div class="chips"><span class="chip">${pl(R.use.length, ['žingsnis', 'žingsniai', 'žingsnių'])}</span></div>` : ''}
+    ${badge ? `<div class="lbl">Ženklas</div><div class="chips"><span class="chip">${badge}</span></div>` : ''}`;
+}
+function factChips(R, st, type, p) {
+  const d = D[st], chips = [];
+  if (type === 'tree') {
+    if (R.facts.h) chips.push(['Aukštis', R.facts.h]); if (R.facts.pot) chips.push(['Vazonas', R.facts.pot]);
+    if (p) { const C = STORES[st].cat, c = new Set(p.categoryIds || []); const o = C.out.some(x => c.has(x)), i = C.inn.some(x => c.has(x)); if (o || i) chips.push(['Vieta', o && i ? 'lauke ir kambaryje' : o ? 'lauke' : 'kambaryje']); }
+  }
+  (R.dimsFound || []).forEach(f => chips.push([f[0], f[1]]));
+  if (R.facts.fit) chips.push([d.fit, R.facts.fit]); if (R.facts.qty) chips.push([d.qty, R.facts.qty]); if (R.facts.mat) chips.push([d.mat, R.facts.mat]);
+  return chips;
+}
+
+// ================= pasiūlymai: kategorijos ir susijusios prekės =================
+function catSuggestions(p, st, type, cats) {
+  if (type !== 'tree') return [];
+  const C = STORES[st].cat, c = new Set(p.categoryIds || []), out = [], text = (p.name || '') + ' ' + toLines(p.description).slice(0, 3).join(' ');
+  const sp = speciesOf(text);
+  if (sp && sp.cat[st] && !c.has(sp.cat[st])) out.push(`Rūšis „${catName(cats, sp.cat[st]) || sp.lt}“ – pagal pavadinimą tai ${sp.lt.toLowerCase()}.`);
+  if (sp && !C.out.concat(C.inn).some(x => c.has(x))) {
+    const want = sp.place === 'in' ? C.inn : sp.place === 'out' ? C.out : C.out.concat(C.inn);
+    out.push(`Vieta – ${want.map(id => `„${catName(cats, id)}“`).join(' ir ')} (${sp.lt.toLowerCase()} – ${sp.place === 'in' ? 'kambarinis' : sp.place === 'out' ? 'lauko' : 'tinka abiem'}).`);
+  }
+  if (sp && sp.flower && !C.flower.some(x => c.has(x))) out.push(`Kolekcija „${catName(cats, C.flower[0])}“ – ${sp.lt.toLowerCase()} žydi.`);
+  if (JAPAN_RE.test(p.name || '') && !C.japan.some(x => c.has(x))) out.push(`Kolekcija „${catName(cats, C.japan[0])}“ – pavadinime minima Japonija.`);
+  return out;
+}
+async function relSuggestions(p, st, type, R, rel) {
+  const C = STORES[st].cat, out = { acc: [], trees: [] };
+  const relIds = new Set(((p.relatedProducts || {}).productIds) || []);
+  const live = (rel || []).filter(x => x.enabled !== false);
+  const haveAcc = live.filter(x => !isTreeCats(x.categoryIds, st)).length, haveTr = live.filter(x => isTreeCats(x.categoryIds, st)).length;
+  const pick = (arr, n) => arr.filter(x => x.id !== p.id && !relIds.has(x.id) && (x.inStock !== false) && (x.unlimited || x.quantity !== 0)).slice(0, n);
+  if (type === 'tree') {
+    if (haveAcc < 3) {
+      const keys = (R ? R.careOut.map(c => c[0]) : []), d = D[st];
+      const want = [];
+      if (keys.includes(d.keys[4]) || true) want.push(C.care[0]);           // trąšos
+      if (keys.includes(d.keys[5]) || true) want.push(C.tools[0]);          // įrankiai
+      if (keys.includes(d.keys[3]) || keys.includes(d.keys[6])) want.push(C.care[1]); // gruntas
+      for (const cid of want) { try { const list = await getCatProducts(st, cid); out.acc.push(...pick(list, 1)); } catch (_) {} if (out.acc.length >= 3 - haveAcc) break; }
+    }
+    if (haveTr < 4) {
+      const sp = speciesOf((p.name || '') + ' ' + (p.description || '').slice(0, 300));
+      let cid = sp && sp.cat[st];
+      if (!cid) { const c = new Set(p.categoryIds || []); cid = C.species.find(x => c.has(x)) || C.out.concat(C.inn).find(x => c.has(x)); }
+      if (cid) {
+        try {
+          const list = (await getCatProducts(st, cid)).filter(x => isTreeCats(x.categoryIds, st));
+          list.sort((a, b) => Math.abs(a.price - p.price) - Math.abs(b.price - p.price));
+          out.trees = pick(list, 4 - haveTr);
+        } catch (_) {}
+      }
+    }
+  }
+  return out;
+}
+function relSugHtml(sug, st) {
+  if (!sug.acc.length && !sug.trees.length) return '';
+  const row = (x) => `<div class="sg">${x.thumbnailUrl ? `<img src="${esc(x.thumbnailUrl)}" alt="" loading="lazy">` : ''}<div><b>${esc(x.name)}</b><small>${x.sku ? 'SKU ' + esc(x.sku) + ' · ' : ''}${esc(money(x.price, st))}</small></div></div>`;
+  return `<div class="card"><h2>Ką pridėti į Related Products</h2><p class="hint" style="margin-top:0">Ecwid'e: Related Products → „Add Products“ → paieškoje įveskite pavadinimą arba SKU.</p>
+    ${sug.acc.length ? `<div class="lbl">Priedai („Prireiks ir šito“)</div>${sug.acc.map(row).join('')}` : ''}
+    ${sug.trees.length ? `<div class="lbl">Panašūs medeliai (ta pati rūšis, artima kaina)</div>${sug.trees.map(row).join('')}` : ''}</div>`;
+}
+
+// ================= naujo puslapio peržiūra =================
+function previewHtml(p, st, type, R, relFull, sug) {
+  const d = D[st], C = STORES[st].cat, c = new Set(p.categoryIds || []);
+  const imgs = ((p.media || {}).images || []);
+  const main = imgs[0] ? (imgs[0].image800pxUrl || imgs[0].image400pxUrl || imgs[0].image160pxUrl) : (p.imageUrl || p.thumbnailUrl || '');
+  const lab = [];
+  if (type === 'tree') { const o = C.out.some(x => c.has(x)), i = C.inn.some(x => c.has(x)); lab.push(o && !i ? d.loc[0] : i && !o ? d.loc[1] : d.loc[2]); if (C.flower.some(x => c.has(x))) lab.push(d.flowerL); if (C.japan.some(x => c.has(x))) lab.push(d.japanL); }
+  const q = p.unlimited ? null : p.quantity;
+  const badge = R && R.uniq && q === 1 ? 'Vienetinis' : q === 0 ? 'Parduota' : q != null && q <= 3 ? `Liko ${q}` : 'Sandėlyje';
+  const chips = R ? factChips(R, st, type, p) : [];
+  const disc = p.compareToPrice && p.compareToPrice > p.price ? Math.round((1 - p.price / p.compareToPrice) * 100) : 0;
+  const care = R ? R.careOut.filter(x => x[0]) : [];
+  const incl = R ? R.incl.filter(i => !d.delRe.test(i)) : [];
+  const live = (relFull || []).filter(x => x.enabled !== false);
+  let acc = live.filter(x => !isTreeCats(x.categoryIds, st)).slice(0, 3), accAuto = false;
+  let trees = live.filter(x => isTreeCats(x.categoryIds, st)).slice(0, 4), trAuto = false;
+  if (type === 'tree' && acc.length < 3 && sug) { const add = sug.acc.slice(0, 3 - acc.length); if (add.length) accAuto = true; acc = acc.concat(add); }
+  if (type === 'tree' && trees.length < 4 && sug) { const add = sug.trees.slice(0, 4 - trees.length); if (add.length) trAuto = true; trees = trees.concat(add); }
+  const card = (x) => `<div class="pv-c">${x.thumbnailUrl ? `<img src="${esc(x.thumbnailUrl)}" alt="" loading="lazy">` : '<span class="pv-ph"></span>'}<b>${esc(x.name)}</b><span>${esc(money(x.price, st))}</span></div>`;
+  const opt = (p.options || [])[0];
+  return `<div class="pv">
+    <div class="pv-top">
+      <div class="pv-g">${main ? `<img class="pv-main" src="${esc(main)}" alt="">` : '<div class="pv-main pv-ph"></div>'}
+        <div class="pv-th">${imgs.slice(1, 6).map(im => `<img src="${esc(im.image160pxUrl)}" alt="" loading="lazy">`).join('')}${imgs.length > 6 ? `<span>+${imgs.length - 6}</span>` : ''}</div></div>
+      <div class="pv-i">
+        ${lab.length ? `<div class="pv-lab">${esc(lab.join(' · '))}</div>` : ''}
+        <div class="pv-name">${esc(p.name)}</div>
+        <div class="pv-price">${esc(money(p.price, st))}${disc ? ` <s>${esc(money(p.compareToPrice, st))}</s> <em>−${disc} %</em>` : ''}</div>
+        ${type !== 'gift' ? `<div class="pv-badge${badge === 'Vienetinis' ? ' gold' : ''}">${esc(badge)}</div>` : ''}
+        ${chips.length ? `<div class="pv-facts">${chips.map(x => `<div><small>${esc(x[0])}</small>${esc(x[1])}</div>`).join('')}</div>` : ''}
+        ${opt ? `<div class="pv-opt"><small>${esc(opt.name)}</small>${(opt.choices || []).slice(0, 6).map(ch => `<span>${esc(ch.text)}</span>`).join('')}${(opt.choices || []).length > 6 ? `<span>+${opt.choices.length - 6}</span>` : ''}</div>` : ''}
+        <div class="pv-cta">${opt && !opt.defaultChoice && opt.defaultChoice !== 0 ? 'Pasirinkite' : 'Į krepšelį'}</div>
+        ${st === 'lt' ? '<div class="pv-del">Išsiunčiame per 1–2 d. d. · nemokamas pristatymas nuo 40 €</div>' : ''}
+      </div>
+    </div>
+    ${R && R.about.length ? `<div class="pv-sec"><h4>${type === 'tree' ? 'Apie medelį' : 'Aprašymas'}</h4><p>${esc(R.about.join(' ')).slice(0, 420)}${R.about.join(' ').length > 420 ? '…' : ''}</p></div>` : ''}
+    ${care.length ? `<div class="pv-sec"><h4>Priežiūra</h4><div class="pv-care">${care.map(([k, v]) => `<div>${svg(d.keys.indexOf(k))}<b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div></div>` : ''}
+    ${R && R.use.length ? `<div class="pv-sec"><h4>${esc(d.use)}</h4><ol>${R.use.map(u => `<li>${esc(u)}</li>`).join('')}</ol></div>` : ''}
+    ${incl.length ? `<div class="pv-sec"><h4>Į kainą įskaičiuota</h4><ul>${incl.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : ''}
+    ${R && (R.imp.length || R.lost.length) ? `<div class="pv-sec pv-note"><h4>Svarbu žinoti</h4><p>${esc([...R.imp, ...R.lost].join(' ')).slice(0, 300)}…</p></div>` : ''}
+    ${type === 'tree' ? `<div class="pv-sec"><h4>Prireiks ir šito${accAuto ? ' <small>(dalis parinkta automatiškai)</small>' : ''}</h4><div class="pv-row">${acc.map(card).join('') || '<p class="hint">Nėra</p>'}</div></div>
+    <div class="pv-sec"><h4>Panašūs medeliai${trAuto ? ' <small>(dalis parinkta automatiškai)</small>' : ''}</h4><div class="pv-row">${trees.map(card).join('') || '<p class="hint">Nėra</p>'}</div></div>` : ''}
+  </div>`;
+}
+
+// ================= prieš ir po =================
+function diffHtml(origHtml, newHtml) {
+  const a = toLines(origHtml).map(l => l.replace(/^• /, '• ')), b = toLines(newHtml).map(l => l.replace(/^• /, '• '));
+  const n = a.length, m = b.length, k = (s) => low(s.replace(/^• /, '')).replace(/\s+/g, ' ');
+  const L = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = k(a[i]) === k(b[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const left = [], right = []; let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (k(a[i]) === k(b[j])) { left.push(['', a[i]]); right.push(['', b[j]]); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) { left.push(['del', a[i]]); i++; } else { right.push(['add', b[j]]); j++; }
+  }
+  while (i < n) left.push(['del', a[i++]]); while (j < m) right.push(['add', b[j++]]);
+  const col = (arr) => arr.map(([c, t]) => `<div class="dl ${c}">${esc(t)}</div>`).join('');
+  return `<div class="diff"><div><div class="dh">Dabar</div>${col(left)}</div><div><div class="dh">Turi būti</div>${col(right)}</div></div>`;
+}
+
+// ================= PL / DE karkasas =================
+function skeletonHtml(R, from, to, type) {
+  const s = D[from], t = D[to], E = esc, p = [], dl = [];
+  const tr = (txt) => { dl.push(txt); return `<span class="tr">${E(txt)}</span>`; };
+  R.about.forEach(a => p.push(`<p>${tr(a)}</p>`));
+  if (type === 'tree' && R.uniq) p.push(`<p>${E(t.uniq)}</p>`);
+  if (type === 'tree' && R.careOut.length) p.push(`<p><strong>${E(t.care)}:</strong></p><ul>${R.careOut.map(([k, v]) => { const i = s.keys.indexOf(k); return `<li>${i >= 0 ? `<strong>${E(t.keys[i])}:</strong> ` : ''}${tr(v)}</li>`; }).join('')}</ul>`);
+  if (type === 'tree') { if (R.facts.h) p.push(`<p>${E(t.h)}: ${E(R.facts.h)}</p>`); if (R.facts.pot) p.push(`<p>${E(t.pot)}: ${E(R.facts.pot)}</p>`); }
+  if ((type === 'pot' || type === 'tool') && (R.dimsFound || []).length) p.push(`<p><strong>${E(t.dims)}:</strong></p><ul>${R.dimsFound.map(f => { const i = [...new Set(s.dimK.map(x => x[1]))].indexOf(f[0]); const tn = [...new Set(t.dimK.map(x => x[1]))][i] || f[0]; return `<li><strong>${E(tn)}:</strong> ${E(f[1])}</li>`; }).join('')}</ul>`);
+  if (type === 'tool' && R.facts.mat) p.push(`<p>${E(t.mat)}: ${tr(R.facts.mat)}</p>`);
+  if (type === 'care') { if (R.facts.fit) p.push(`<p>${E(t.fit)}: ${tr(R.facts.fit)}</p>`); if (R.facts.qty) p.push(`<p>${E(t.qty)}: ${E(R.facts.qty)}</p>`); if (R.use.length) p.push(`<p><strong>${E(t.use)}:</strong></p><ul>${R.use.map(u => `<li>${tr(u)}</li>`).join('')}</ul>`); }
+  const incl = R.incl.filter(i => !s.delRe.test(i));
+  if (incl.length) p.push(`<p><strong>${E(t.incl)}:</strong></p><ul>${incl.map(i => { const k = s.inclP.findIndex(x => norm(x) === norm(i)); return `<li>${k >= 0 ? E(t.inclP[k]) : tr(i)}</li>`; }).join('')}</ul>`);
+  const imp = [...R.imp, ...R.lost];
+  if (imp.length) p.push(`<p><strong>${E(t.imp)}:</strong></p>${imp.map(i => `<p>${tr(i)}</p>`).join('')}`);
+  if (type === 'tree' && !R.uniq) p.push(`<p>${E(t.note)}: ${E(t.noteText)}</p>`);
+  return { html: p.join(''), texts: dl };
+}
+
+// ================= nuotraukos =================
+function imagesHtml(p) {
+  const imgs = ((p.media || {}).images || []);
+  if (!imgs.length) return '';
+  return `<div class="card"><h2>Nuotraukos (${imgs.length})</h2><div class="imgs">${imgs.map((im, i) => `<figure><img src="${esc(im.image160pxUrl)}" alt="" loading="lazy"><figcaption id="imd${i}">${i === 0 ? '<b>Pagrindinė</b>' : i + 1}</figcaption></figure>`).join('')}</div>
+    <div class="bar" style="margin-top:10px"><button type="button" class="ghost" id="imchk">Tikrinti nuotraukų dydžius</button><span class="hint" id="imres"></span></div>
+    <p class="hint" style="margin-top:0">Atsisiunčia originalus – telefone gali užtrukti. Pirmoji nuotrauka – visas medelis šviesiame fone.</p></div>`;
+}
+function bindImages(p) {
+  const b = $('#imchk'); if (!b) return;
+  b.addEventListener('click', () => {
+    const imgs = ((p.media || {}).images || []); let done = 0, small = 0, big = 0;
+    $('#imres').textContent = 'Tikrinama…';
+    imgs.forEach((im, i) => {
+      const x = new Image();
+      x.onload = () => {
+        const w = x.naturalWidth, h = x.naturalHeight, mn = Math.min(w, h), mx = Math.max(w, h), el = $('#imd' + i);
+        let cls = '', note = '';
+        if (mn < 1000) { cls = 'bad'; note = ' – per maža'; small++; } else if (mx > 2500) { cls = 'warnc'; note = ' – sunki, sutraukite'; big++; }
+        if (el) { el.innerHTML = `${i === 0 ? '<b>Pagrindinė</b><br>' : ''}${w}×${h}${note}`; el.className = cls; }
+        if (++done === imgs.length) $('#imres').textContent = small || big ? `${small ? small + ' per mažos' : ''}${small && big ? ', ' : ''}${big ? big + ' per didelės (> 2500 px)' : ''}` : 'Visos tinkamo dydžio';
+      };
+      x.onerror = () => { if (++done === imgs.length) $('#imres').textContent = 'Dalies nuotraukų nepavyko patikrinti'; };
+      x.src = im.imageOriginalUrl || im.image1500pxUrl;
+    });
+  });
+}
+
+// ================= vaizdas: tikrinti prekę =================
+function fixedBlock(origHtml, html, st, type, R) {
+  const others = ['lt', 'pl', 'de'].filter(x => x !== st);
+  return `<div class="card"><h2>Pataisytas aprašymas</h2>
+    <div class="seg" role="tablist"><button type="button" class="on" data-fx="new">Pataisytas</button><button type="button" data-fx="diff">Prieš ir po</button>${others.map(o => `<button type="button" data-fx="${o}">${o.toUpperCase()} karkasas</button>`).join('')}</div>
+    <div data-fp="new"><div class="bar"><button type="button" id="cp">Kopijuoti aprašymą</button><span class="ok-msg hidden" id="cpm">Nukopijuota</span></div>
+      <p class="hint" style="margin-top:0">Ecwid'e: aprašyme ⌘A → ⌘V → Save. Perskaitykite prieš išsaugant – ilgą „${esc(D[st].imp)}“ tekstą sutrumpinkite.</p>
+      <div class="ed" id="fx">${html}</div></div>
+    <div data-fp="diff" class="hidden">${diffHtml(origHtml, html)}</div>
+    ${others.map(o => { const sk = skeletonHtml(R, st, o, type); return `<div data-fp="${o}" class="hidden">
+      <p class="hint" style="margin-top:0">${o.toUpperCase()} parduotuvės aprašymo karkasas: antraštės, raktai ir faktai jau išversti. <span class="trk">Pažymėtą tekstą</span> išverskite – mygtukas atidarys DeepL.</p>
+      <div class="bar"><button type="button" data-cpk="${o}">Kopijuoti karkasą</button>${sk.texts.length ? `<a class="btnl" href="${esc(deepl(st, o, sk.texts.join('\n\n')))}" target="_blank" rel="noopener">Versti tekstą su DeepL →</a>` : ''}<span class="ok-msg hidden" id="cpm${o}">Nukopijuota</span></div>
+      <div class="ed" id="sk${o}">${sk.html}</div></div>`; }).join('')}
+  </div>`;
+}
+function bindFixed() {
+  document.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-fx]').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('[data-fp]').forEach(x => x.classList.toggle('hidden', x.dataset.fp !== b.dataset.fx));
+  }));
+  const b = $('#cp'); if (b) b.addEventListener('click', () => copyRich($('#fx'), $('#cpm')));
+  document.querySelectorAll('[data-cpk]').forEach(x => x.addEventListener('click', () => copyRich($('#sk' + x.dataset.cpk), $('#cpm' + x.dataset.cpk))));
+}
+async function runLink() {
+  const raw = $('#u').value; const { store, id, guessed } = parseLink(raw, $('#st').value); const o = $('#out');
+  if (!id) { o.innerHTML = '<div class="msg">Nuorodoje neradau prekės numerio. Įklijuokite nuorodą iš Ecwid (su „id=…“) arba iš parduotuvės (su „-p…“).</div>'; return; }
+  o.innerHTML = '<div class="card">Tikrinama…</div>';
+  try {
+    const [p, cats] = await Promise.all([api(store, `products/${id}`), getCats(store)]);
+    if (p.errorMessage || p.errorCode) throw new Error(p.errorMessage || p.errorCode);
+    if (p.enabled === false || !p.name) {
+      o.innerHTML = '<div class="msg"><b>Prekė išjungta.</b> Ecwid išjungtų prekių duomenų neatiduoda. Įjunkite prekę ir patikrinkite dar kartą, arba aukščiau atverskite „Prekė dar išjungta?“ ir įklijuokite aprašymą.</div>';
+      $('#pd').open = true; $('#pst').value = store; return;
+    }
+    const ids = ((p.relatedProducts || {}).productIds) || [];
+    const rel = ids.length ? (await api(store, `products?productId=${ids.join(',')}&responseFields=total,items(id,name,sku,price,enabled,categoryIds,thumbnailUrl,quantity,unlimited)`)).items || [] : [];
+    const relSorted = ids.map(i => rel.find(x => x.id === i)).filter(Boolean);
+    const A = analyzeProduct(p, store, cats, relSorted);
+    const S = STORES[store];
+    const cs = catSuggestions(p, store, A.type, cats);
+    cs.forEach(t => A.items.push({ area: AREAS[6], lvl: 'warn', t: 'Siūloma pridėti: ' + t, s: '' }));
+    const fx = A.R ? fixedHtml(A.R, store, A.type, p.unlimited ? null : p.quantity) : '';
+    const R2 = fx ? analyzeDesc(fx, store, A.type, p.unlimited ? null : p.quantity, p.unlimited) : null;
+    o.innerHTML = `<div class="card"><div class="prod">${p.thumbnailUrl ? `<img src="${esc(p.thumbnailUrl)}" alt="">` : ''}<div><b>${esc(p.name)}</b>
+      <div class="meta">${esc(store.toUpperCase())} · ${esc(S.dom)} · ${esc(TYPE_LT[A.type] || A.type)} · ID ${esc(p.id)}${guessed ? ' · parduotuvė parinkta LT' : ''}</div>
+      <a href="https://my.ecwid.com/store/${S.sid}#product:id=${encodeURIComponent(p.id)}&mode=edit" target="_blank" rel="noopener">Atidaryti Ecwid'e →</a></div></div>${sumHtml(A.items)}
+      <div class="seg" style="margin-top:14px"><button type="button" class="on" data-v="list">Ką taisyti</button><button type="button" data-v="pv">Kaip atrodys puslapis</button></div></div>
+      <div data-vp="list"><div class="card"><h2>Ką taisyti</h2>${itemsHtml(A.items)}</div>
+      ${fx ? fixedBlock(p.description, fx, store, A.type, R2 || A.R) : ''}
+      <div id="relsug"></div>
+      ${imagesHtml(p)}
+      ${R2 ? `<div class="card"><h2>Ką atpažins naujas puslapis</h2>${recogHtml(R2, store, A.type, p)}<p class="hint">Pagal pataisytą aprašymą.</p></div>` : ''}</div>
+      <div data-vp="pv" class="hidden"><div class="card"><h2>Kaip atrodys naujas prekės puslapis</h2><p class="hint" style="margin-top:0">Apytikslė peržiūra pagal pataisytą aprašymą – tikras puslapis gali skirtis detalėmis.</p><div id="pvbox">Ruošiama…</div></div></div>`;
+    document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b));
+      document.querySelectorAll('[data-vp]').forEach(x => x.classList.toggle('hidden', x.dataset.vp !== b.dataset.v));
+    }));
+    bindFixed(); bindImages(p);
+    try { history.replaceState(null, '', '?u=' + encodeURIComponent(raw.trim()) + '#tikrinti'); } catch (_) {}
+    let sug = { acc: [], trees: [] };
+    try { sug = await relSuggestions(p, store, A.type, R2 || A.R, relSorted); } catch (_) {}
+    const rs = $('#relsug'); if (rs) rs.innerHTML = relSugHtml(sug, store);
+    const pv = $('#pvbox'); if (pv) pv.innerHTML = previewHtml(p, store, A.type, R2 || A.R, relSorted, sug);
+  } catch (e) {
+    o.innerHTML = `<div class="msg">Nepavyko gauti prekės (${esc(e.message)}). Patikrinkite nuorodą ir parduotuvę. Jei atidarėte failą tiesiai iš pokalbio – ten interneto užklausos blokuojamos.</div>`;
+  }
+}
+function runPaste() {
+  const html = $('#pa').innerHTML, st = $('#pst').value; const o = $('#out');
+  if (!toLines(html).length) { o.innerHTML = '<div class="msg">Įklijuokite aprašymą.</div>'; return; }
+  let type = $('#ptype').value; if (type === 'auto') type = guessType(html, st); if (type === 'other') type = 'tool';
+  const q = $('#pq').value === '' ? null : +$('#pq').value;
+  const R = analyzeDesc(html, st, type, q, false);
+  const fx = fixedHtml(R, st, type, q), R2 = analyzeDesc(fx, st, type, q, false);
+  o.innerHTML = `<div class="card"><b>Aprašymo patikra</b><div class="meta">${esc(st.toUpperCase())} · ${esc(TYPE_LT[type])}${q == null ? ' · likutis nenurodytas' : ' · likutis ' + q}</div>${sumHtml(R.issues)}</div>
+    <div class="card"><h2>Ką taisyti</h2>${itemsHtml(R.issues)}</div>${fixedBlock(html, fx, st, type, R2)}
+    <div class="card"><h2>Ką atpažins naujas puslapis</h2>${recogHtml(R2, st, type, null)}</div>`;
+  bindFixed();
+}
+
+// ================= vaizdas: kurti aprašymą =================
+const B = { introLang: null, st: 'lt', type: 'tree', place: 'out', uniq: false, flower: false, japan: false, intro: '', care: [], h: '', pot: '', incl: [0], inclX: '', imp: '', term: '',
+  dims: { 0: '', 1: '', 2: '', 3: '', 4: '' }, unit: 'cm', fit: '', qty: '', mat: '', use: '', nm: { sp: '', lat: '', forma: '', vardas: '' }, src: null, srcIntro: '' };
+const dimNames = (st) => [...new Set(D[st].dimK.map(x => x[1]))];
+function builderForm() {
+  const d = D[B.st];
+  const keysOpt = (sel) => d.keys.map(k => `<option${k === sel ? ' selected' : ''}>${esc(k)}</option>`).join('');
+  let h = `<div class="card"><div class="grid2">
+    <label>Parduotuvė<select id="b-st">${['lt', 'pl', 'de'].map(x => `<option value="${x}"${x === B.st ? ' selected' : ''}>${x.toUpperCase()} – ${STORES[x].dom}</option>`).join('')}</select></label>
+    <label>Prekės tipas<select id="b-type">${Object.entries({ tree: 'Medelis', pot: 'Vazonas, lėkštutė', care: 'Trąšos, gruntas, viela', tool: 'Įrankis ir kita' }).map(([k, v]) => `<option value="${k}"${k === B.type ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>`;
+  if (B.type === 'tree') {
+    h += `<div class="lbl">Priežiūros šablonas</div><div class="grid2">
+      <label>Pagal rūšį<select id="b-sp"><option value="">– pasirinkite –</option>${SPECIES.filter(s => s.cat[B.st]).map(s => `<option value="${s.code}"${B.src && B.src.sp === s.code ? ' selected' : ''}>${s.lt}</option>`).join('')}</select></label>
+      <label>arba iš prekės<input type="text" id="b-from" list="b-list" placeholder="Pradėkite rašyti pavadinimą"><datalist id="b-list"></datalist></label></div>
+      <p class="hint" id="b-srcinfo">${B.src ? `Priežiūra paimta iš „${esc(B.src.name)}“.` : 'Pasirinkus rūšį, priežiūros punktai užsipildys iš geriausiai aprašytos tos rūšies prekės.'}</p>
+      <div class="lbl">Įžanga – 1–3 pastraipos apie medelį</div><textarea id="b-intro" rows="4" placeholder="Pirmas sakinys – stipriausias, jį matys Google.">${esc(B.intro)}</textarea>
+      ${B.srcIntro ? `<button type="button" class="ghost sm" id="b-useintro">Įkelti įžangą iš šablono prekės</button>` : ''}
+      <div class="row" style="margin:10px 0"><label class="ck"><input type="checkbox" id="b-uniq"${B.uniq ? ' checked' : ''}> Vienetinis (nuotraukose – būtent šis medelis)</label></div>
+      <div class="lbl">${esc(d.care)}</div><div id="b-care">${B.care.map((c, i) => `<div class="crow"><select data-ck="${i}">${keysOpt(c[0])}</select><input type="text" data-cv="${i}" value="${esc(c[1])}"><button type="button" class="x" data-cx="${i}" aria-label="Pašalinti">×</button></div>`).join('')}</div>
+      <button type="button" class="ghost sm" id="b-addc">+ Punktas</button>
+      <div class="grid2" style="margin-top:12px"><label>${esc(d.h)}, cm<input type="text" id="b-h" value="${esc(B.h)}" placeholder="pvz. 30–35"></label><label>${esc(d.pot)}, cm<input type="text" id="b-pot" value="${esc(B.pot)}" placeholder="pvz. 20"></label></div>
+      <div class="lbl">${esc(d.incl)}</div>${d.inclP.map((x, i) => `<label class="ck"><input type="checkbox" data-inc="${i}"${B.incl.includes(i) ? ' checked' : ''}> ${esc(x)}</label>`).join('')}
+      <input type="text" id="b-inclx" value="${esc(B.inclX)}" placeholder="Kita (pvz. žirklutės) – atskirkite kableliu" style="margin-top:6px;width:100%">
+      <div class="lbl">${esc(d.imp)} <span class="hint">(nebūtina, 1–3 sakiniai)</span></div><textarea id="b-imp" rows="2">${esc(B.imp)}</textarea>
+      <label style="margin-top:8px;display:block">${esc(d.term)} <span class="hint">(tik jei ne 1–2 d. d.)</span><input type="text" id="b-term" value="${esc(B.term)}" placeholder="pvz. 3–4 d. d."></label>
+      <div class="lbl">Vieta ir kolekcijos (Ecwid kategorijoms)</div>
+      <div class="row"><label class="ck"><input type="radio" name="b-pl" value="out"${B.place === 'out' ? ' checked' : ''}> Lauko</label><label class="ck"><input type="radio" name="b-pl" value="in"${B.place === 'in' ? ' checked' : ''}> Kambarinis</label><label class="ck"><input type="radio" name="b-pl" value="both"${B.place === 'both' ? ' checked' : ''}> Abu</label>
+      <label class="ck"><input type="checkbox" id="b-fl"${B.flower ? ' checked' : ''}> Žydintis</label><label class="ck"><input type="checkbox" id="b-jp"${B.japan ? ' checked' : ''}> Iš Japonijos</label></div>
+      <div class="lbl">Pavadinimas</div><div class="grid4"><input type="text" id="n-sp" value="${esc(B.nm.sp)}" placeholder="Rūšis (pvz. Kiniška guoba)"><input type="text" id="n-lat" value="${esc(B.nm.lat)}" placeholder="Lotyniškai (nebūtina)"><input type="text" id="n-forma" value="${esc(B.nm.forma)}" placeholder="Forma (pvz. S formos)"><input type="text" id="n-vardas" value="${esc(B.nm.vardas)}" placeholder="Vardas (pvz. Misaki)"></div>`;
+  } else {
+    h += `<div class="lbl">Įžanga – 1–2 sakiniai</div><textarea id="b-intro" rows="3">${esc(B.intro)}</textarea>`;
+    if (B.type === 'pot' || B.type === 'tool') {
+      const dn = dimNames(B.st);
+      h += `<div class="lbl">${esc(d.dims)}</div><div class="grid5">${dn.map((n, i) => `<label>${esc(n)}<input type="text" data-dim="${i}" value="${esc(B.dims[i])}" inputmode="decimal"></label>`).join('')}</div>
+        <label class="ck" style="margin-top:6px">Vienetai <select id="b-unit"><option${B.unit === 'cm' ? ' selected' : ''}>cm</option><option${B.unit === 'mm' ? ' selected' : ''}>mm</option></select></label>`;
+    }
+    if (B.type === 'pot') h += `<label class="ck"><input type="checkbox" data-inc="2"${B.incl.includes(2) ? ' checked' : ''}> ${esc(d.incl)}: ${esc(d.inclP[2])}</label>`;
+    if (B.type === 'tool') h += `<label style="display:block;margin-top:8px">${esc(d.mat)} <span class="hint">(nebūtina)</span><input type="text" id="b-mat" value="${esc(B.mat)}"></label>`;
+    if (B.type === 'care') h += `<div class="grid2"><label>${esc(d.fit)}<input type="text" id="b-fit" value="${esc(B.fit)}"></label><label>${esc(d.qty)}<input type="text" id="b-qty" value="${esc(B.qty)}" placeholder="pvz. 250 ml"></label></div>`;
+    if (B.type === 'care' || B.type === 'tool') h += `<div class="lbl">${esc(d.use)} <span class="hint">(kiekvienas žingsnis – nauja eilutė${B.type === 'tool' ? ', nebūtina' : ''})</span></div><textarea id="b-use" rows="3">${esc(B.use)}</textarea>`;
+  }
+  return h + '</div>';
+}
+function builderHtmlOut() {
+  const d = D[B.st], E = esc, p = [];
+  const paras = (t) => t.split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean);
+  paras(B.intro).forEach(x => p.push(`<p>${E(x)}</p>`));
+  if (B.type === 'tree') {
+    if (B.uniq) p.push(`<p>${E(d.uniq)}</p>`);
+    const care = B.care.filter(c => c[1].trim());
+    if (care.length) p.push(`<p><strong>${E(d.care)}:</strong></p><ul>${care.map(c => `<li><strong>${E(c[0])}:</strong> ${E(c[1].trim())}</li>`).join('')}</ul>`);
+    if (B.h.trim()) p.push(`<p>${E(d.h)}: ${E(normCm(B.h.trim().replace(/\s*cm$/i, '') + ' cm', d))}</p>`);
+    if (B.pot.trim()) p.push(`<p>${E(d.pot)}: ${E(normCm(B.pot.trim().replace(/\s*cm$/i, '') + ' cm', d))}</p>`);
+    if (B.term.trim()) p.push(`<p>${E(d.term)}: ${E(B.term.trim())}</p>`);
+    const inc = B.incl.map(i => d.inclP[i]).concat(B.inclX.split(',').map(x => x.trim()).filter(Boolean));
+    if (inc.length) p.push(`<p><strong>${E(d.incl)}:</strong></p><ul>${inc.map(x => `<li>${E(x)}</li>`).join('')}</ul>`);
+    if (B.imp.trim()) p.push(`<p><strong>${E(d.imp)}:</strong></p>${paras(B.imp).map(x => `<p>${E(x)}</p>`).join('')}`);
+    if (!B.uniq) p.push(`<p>${E(d.note)}: ${E(d.noteText)}</p>`);
+  } else {
+    if (B.type === 'care') { if (B.fit.trim()) p.push(`<p>${E(d.fit)}: ${E(B.fit.trim())}</p>`); if (B.qty.trim()) p.push(`<p>${E(d.qty)}: ${E(normCm(B.qty.trim(), d))}</p>`); }
+    if (B.type === 'pot' || B.type === 'tool') {
+      const dn = dimNames(B.st), rows = dn.map((n, i) => [n, String(B.dims[i] || '').trim()]).filter(x => x[1]);
+      if (rows.length) p.push(`<p><strong>${E(d.dims)}:</strong></p><ul>${rows.map(([n, v]) => `<li><strong>${E(n)}:</strong> ${E(v.replace('.', d.decimal))} ${E(B.unit)}</li>`).join('')}</ul>`);
+      if (B.type === 'tool' && B.mat.trim()) p.push(`<p>${E(d.mat)}: ${E(B.mat.trim())}</p>`);
+    }
+    if ((B.type === 'care' || B.type === 'tool') && B.use.trim()) p.push(`<p><strong>${E(d.use)}:</strong></p><ul>${paras(B.use).map(x => `<li>${E(x)}</li>`).join('')}</ul>`);
+    if (B.type === 'pot' && B.incl.includes(2)) p.push(`<p><strong>${E(d.incl)}:</strong></p><ul><li>${E(d.inclP[2])}</li></ul>`);
+  }
+  return p.join('');
+}
+function builderName() {
+  if (B.type !== 'tree') return '';
+  const d = D[B.st], n = B.nm; if (!n.sp.trim()) return '';
+  return `${n.sp.trim()}${n.lat.trim() ? ` (${n.lat.trim()})` : ''} bonsai${n.forma.trim() ? ' ' + n.forma.trim() : ''}${n.vardas.trim() ? ` ${d.q[0]}${n.vardas.trim()}${d.q[1]}` : ''}${B.pot.trim() ? ' P' + B.pot.trim().replace(/\s*cm$/i, '') : ''}`;
+}
+async function builderEcwid() {
+  if (B.type !== 'tree') {
+    const C = STORES[B.st].cat, cats = await getCats(B.st).catch(() => []);
+    const cid = B.type === 'pot' ? C.pots[0] : B.type === 'care' ? C.care[0] : C.tools[0];
+    return `<li>Kategorija: „${esc(catName(cats, C.acc[0]))} / ${esc(catName(cats, cid))}“${B.type === 'care' ? ' (gruntui, vielai – atitinkama subkategorija)' : ''}</li><li>Likutis – tikras kiekis, When out of stock – Show on storefront</li><li>Requires shipping or pickup – įjungta</li><li>Related Products – medeliai, kuriems tinka, ir 1–2 priedai</li>`;
+  }
+  const C = STORES[B.st].cat, cats = await getCats(B.st).catch(() => []), sp = SPECIES.find(s => s.code === (B.src && B.src.sp));
+  const loc = B.place === 'in' ? C.inn : B.place === 'out' ? C.out : C.out.concat(C.inn);
+  const list = [...loc.map(id => catName(cats, id)), catName(cats, C.trees[0])];
+  if (sp && sp.cat[B.st]) list.push(catName(cats, sp.cat[B.st]));
+  if (B.flower) list.push(catName(cats, C.flower[0])); if (B.japan) list.push(catName(cats, C.japan[0]));
+  return `<li>Kategorijos: ${list.filter(Boolean).map(x => `„${esc(x)}“`).join(', ')}${!sp ? ' + rūšies kategorija, jei yra' : ''}. Default – „${esc(catName(cats, loc[0]))}“.</li>
+    <li>Likutis – ${B.uniq ? '<b>1</b>, When out of stock – <b>Hide from storefront</b>' : 'tikras kiekis, When out of stock – <b>Show on storefront</b>'}</li>
+    <li>Requires shipping or pickup – įjungta</li><li>Related Products – 2–3 priedai ir 2–4 tos pačios rūšies medeliai</li>`;
+}
+async function builderRender(full) {
+  if (full) { $('#b-form').innerHTML = builderForm(); bindBuilder(); }
+  const html = builderHtmlOut(); $('#b-out').innerHTML = html || '<p class="hint">Pildykite laukus kairėje – aprašymas atsiras čia.</p>';
+  const nm = builderName(); $('#b-name').innerHTML = nm ? `<div class="bar"><span class="namebox" id="b-nm">${esc(nm)}</span><button type="button" class="ghost sm" id="b-cpn">Kopijuoti</button><span class="ok-msg hidden" id="b-cpnm">Nukopijuota</span></div>` : '<p class="hint">Užpildykite rūšį ir vazono ilgį – čia atsiras pavadinimas.</p>';
+  const bn = $('#b-cpn'); if (bn) bn.addEventListener('click', () => copyText(nm, $('#b-cpnm')));
+  $('#b-name').parentElement.classList.toggle('hidden', B.type !== 'tree');
+  const trBox = $('#b-tr');
+  if (trBox) { const src = B.introLang || B.st, txt = [B.intro, B.imp].filter(x => x.trim()).join('\n\n');
+    trBox.innerHTML = txt && src !== B.st ? `<div class="msg" style="margin-bottom:10px">Įžanga parašyta ${src.toUpperCase()} kalba. <a href="${esc(deepl(src, B.st, txt))}" target="_blank" rel="noopener">Išversti į ${B.st.toUpperCase()} su DeepL →</a> ir įklijuokite vertimą į laukus.</div>` : ''; }
+  $('#b-ec').innerHTML = await builderEcwid();
+  const R = analyzeDesc(html, B.st, B.type, B.uniq ? 1 : null, false);
+  const errs = R.issues.filter(i => i.lvl === 'err' || i.lvl === 'warn').filter(i => !/Nėra „Pastaba|Nėra „Uwaga|Nėra „Hinweis/.test(i.t));
+  $('#b-chk').innerHTML = html ? (errs.length ? itemsHtml(errs) : '<div class="it"><span class="ic i-ok">✓</span><div>Aprašymas atitinka šabloną</div></div>') : '';
+}
+function bindBuilder() {
+  const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+  on('#b-st', 'change', async (e) => {
+    const old = B.st; B.st = e.target.value;
+    B.care = B.care.map(([k, v]) => [D[B.st].keys[D[old].keys.indexOf(k)] || D[B.st].keys[0], v]);
+    const prevSp = B.src && B.src.sp; B.src = null; B.srcIntro = '';
+    if (prevSp && SPECIES.find(s => s.code === prevSp).cat[B.st]) { await loadSpecies(prevSp); }
+    else builderRender(true);
+  });
+  on('#b-type', 'change', (e) => { B.type = e.target.value; builderRender(true); });
+  on('#b-sp', 'change', (e) => { if (e.target.value) loadSpecies(e.target.value); });
+  on('#b-from', 'focus', fillDatalist, { once: true });
+  on('#b-from', 'change', (e) => loadFromName(e.target.value));
+  on('#b-intro', 'input', (e) => { B.intro = e.target.value; B.introLang = B.st; builderRender(); });
+  on('#b-useintro', 'click', () => { B.intro = B.srcIntro; B.introLang = B.st; builderRender(true); });
+  on('#b-uniq', 'change', (e) => { B.uniq = e.target.checked; builderRender(); });
+  on('#b-addc', 'click', () => { const used = B.care.map(c => c[0]); B.care.push([D[B.st].keys.find(k => !used.includes(k)) || D[B.st].keys[0], '']); builderRender(true); });
+  document.querySelectorAll('[data-ck]').forEach(el => el.addEventListener('change', () => { B.care[+el.dataset.ck][0] = el.value; builderRender(); }));
+  document.querySelectorAll('[data-cv]').forEach(el => el.addEventListener('input', () => { B.care[+el.dataset.cv][1] = el.value; builderRender(); }));
+  document.querySelectorAll('[data-cx]').forEach(el => el.addEventListener('click', () => { B.care.splice(+el.dataset.cx, 1); builderRender(true); }));
+  on('#b-h', 'input', (e) => { B.h = e.target.value; builderRender(); });
+  on('#b-pot', 'input', (e) => { B.pot = e.target.value; builderRender(); });
+  document.querySelectorAll('[data-inc]').forEach(el => el.addEventListener('change', () => { const i = +el.dataset.inc; B.incl = el.checked ? [...new Set([...B.incl, i])] : B.incl.filter(x => x !== i); builderRender(); }));
+  on('#b-inclx', 'input', (e) => { B.inclX = e.target.value; builderRender(); });
+  on('#b-imp', 'input', (e) => { B.imp = e.target.value; B.introLang = B.st; builderRender(); });
+  on('#b-term', 'input', (e) => { B.term = e.target.value; builderRender(); });
+  document.querySelectorAll('[name=b-pl]').forEach(el => el.addEventListener('change', () => { B.place = el.value; builderRender(); }));
+  on('#b-fl', 'change', (e) => { B.flower = e.target.checked; builderRender(); });
+  on('#b-jp', 'change', (e) => { B.japan = e.target.checked; builderRender(); });
+  [['#n-sp', 'sp'], ['#n-lat', 'lat'], ['#n-forma', 'forma'], ['#n-vardas', 'vardas']].forEach(([s, k]) => on(s, 'input', (e) => { B.nm[k] = e.target.value; builderRender(); }));
+  document.querySelectorAll('[data-dim]').forEach(el => el.addEventListener('input', () => { B.dims[+el.dataset.dim] = el.value; builderRender(); }));
+  on('#b-unit', 'change', (e) => { B.unit = e.target.value; builderRender(); });
+  on('#b-mat', 'input', (e) => { B.mat = e.target.value; builderRender(); });
+  on('#b-fit', 'input', (e) => { B.fit = e.target.value; builderRender(); });
+  on('#b-qty', 'input', (e) => { B.qty = e.target.value; builderRender(); });
+  on('#b-use', 'input', (e) => { B.use = e.target.value; builderRender(); });
+}
+function bestTemplate(list, st) {
+  let best = null;
+  for (const x of list) {
+    if (!x.description || !isTreeCats(x.categoryIds, st)) continue;
+    const R = analyzeDesc(x.description, st, 'tree', x.quantity, x.unlimited);
+    const known = R.careOut.filter(c => c[0] && D[st].keys.includes(c[0])).length;
+    const score = known * 3 - R.issues.filter(i => i.lvl === 'err').length;
+    if (known >= 3 && (!best || score > best.score)) best = { x, R, score };
+  }
+  return best;
+}
+function applyTemplate(best, sp) {
+  const st = B.st;
+  B.care = best.R.careOut.filter(c => c[0] && D[st].keys.includes(c[0])).map(([k, v]) => [k, v]);
+  B.srcIntro = best.R.about.join('\n\n');
+  B.src = { sp, name: best.x.name };
+  const s = SPECIES.find(z => z.code === sp);
+  if (s) { B.place = s.place; B.flower = !!s.flower; if (!B.nm.sp) B.nm.sp = st === 'lt' ? s.lt : ''; }
+  builderRender(true);
+}
+async function loadSpecies(code) {
+  const s = SPECIES.find(z => z.code === code); const cid = s && s.cat[B.st]; if (!cid) return;
+  $('#b-srcinfo').textContent = 'Ieškoma geriausio šablono…';
+  try {
+    const list = await getCatProducts(B.st, cid); const best = bestTemplate(list, B.st);
+    if (best) applyTemplate(best, code); else { B.src = { sp: code, name: '–' }; $('#b-srcinfo').textContent = 'Šios rūšies prekių su tvarkinga priežiūra neradau – užpildykite ranka.'; }
+  } catch (e) { $('#b-srcinfo').textContent = 'Nepavyko gauti prekių (' + e.message + ').'; }
+}
+async function fillDatalist() {
+  try { const all = await getAll(B.st); $('#b-list').innerHTML = all.filter(x => isTreeCats(x.categoryIds, B.st)).map(x => `<option value="${esc(x.name)}">`).join(''); } catch (_) {}
+}
+async function loadFromName(name) {
+  try {
+    const all = await getAll(B.st); const x = all.find(y => y.name === name); if (!x) return;
+    const R = analyzeDesc(x.description, B.st, 'tree', x.quantity, x.unlimited);
+    const sp = speciesOf(x.name + ' ' + (x.description || '').slice(0, 300));
+    applyTemplate({ x, R }, sp ? sp.code : null);
+  } catch (_) {}
+}
+
+// ================= vaizdas: visos prekės =================
+const CODES = [
+  [/emoji/i, 'Emoji'], [/^Kabutės/, 'Kabutės ,,…\'\''], [/nėra P \+/, 'Pavadinime nėra P'], [/^Nėra SKU|^SKU „/, 'SKU'], [/^Svoris – 0/, 'Svoris 0'],
+  [/nuotr\.|Nėra nuotraukų/, 'Nuotraukų kiekis'], [/^„Compare to“/, '„Compare to“ kaina'], [/Unlimited/, 'Unlimited likutis'],
+  [/^Antraštė „|trūksta dvitaškio/, 'Neteisinga antraštė'], [/→ rašykite „/, 'Neteisingas fakto žodis'], [/parašyta sąraše/, 'Faktas sąraše'],
+  [/intervalas|→ „\d/, 'Fakto formatas'], [/^„.*“ → „\d|^„[^“]+: [^“]+“ → /, 'Fakto formatas'], [/be rakto/, 'Punktas be rakto'], [/po rakto dvitaškis/, 'Ne dvitaškis po rakto'],
+  [/^Raktas „/, 'Neteisingas raktas'], [/^Nežinomas raktas/, 'Nežinomas raktas'], [/^Sulipę punktai/, 'Sulipę punktai'], [/be antraštės „/, 'Nėra „Priežiūra:“ antraštės'],
+  [/ne sąraše/, 'Punktai ne sąraše'], [/^Nėra įžangos/, 'Nėra įžangos'], [/vienoje eilutėje/, 'Antraštė ir tekstas vienoje eilutėje'],
+  [/^Unikalumo sakinys ir/, 'Unikalus ir „gali skirtis“ kartu'], [/parašytas kitaip/, 'Unikalumo sakinys kitaip'], [/^Vienetinis, bet likutis/, 'Vienetinio likutis ne 1'],
+  [/aprašymo pradžioje/, 'Įspėjimas pradžioje'], [/^Įspėjimas be/, 'Įspėjimas be „Pastaba:“'], [/ne pačioje pabaigoje/, '„Pastaba:“ ne gale'], [/^Nėra „(Pastaba|Uwaga|Hinweis)/, 'Nėra „Pastaba:“'],
+  [/^Likutis 1, bet/, 'Likutis 1 be unikalumo sakinio'], [/^Nėra „.*“ su sąrašu|^Matmuo „/, 'Matmenys'], [/^Nėra „/, 'Trūksta antraštės ar fakto'],
+  [/pristatymas/i, 'Pristatymas aprašyme'], [/Tekstas be antraštės/, 'Tekstas be antraštės'], [/per ilgas/, 'Per ilgas tekstas'],
+  [/Svetimas formatavimas/, 'Svetimas formatavimas'], [/Sulipę sakiniai/, 'Sulipę sakiniai'], [/^Trūksta/, 'Trūksta kategorijos'], [/Default kategorija/, 'Default kategorija'],
+  [/Prekė be kategorijos/, 'Be kategorijos'], [/^Juostelė „/, 'Juostelė'], [/tipas [A-Z]/, 'Pasirinkimo tipas'], [/moteriška gimine/, 'Pasirinkimų gimimė'],
+  [/Requires shipping/, 'Išjungtas pristatymas'], [/Free shipping/, 'Free shipping'], [/^Nėra priedų/, 'Nėra priedų'], [/^Nėra panašių/, 'Nėra panašių medelių'], [/Susijusių prekių nėra/, 'Nėra susijusių prekių'],
+];
+const codeOf = (t) => { for (const [re, l] of CODES) if (re.test(t)) return l; return t.replace(/„[^“”]*[“”]/g, '„…“').replace(/\d+([.,]\d+)?/g, 'N'); };
+const W = { st: 'lt', rows: [], fType: '', fIssue: '', q: '', showDone: false };
+const doneKey = () => 'tikr-done-' + W.st;
+const getDone = () => { try { return JSON.parse(localStorage.getItem(doneKey()) || '{}'); } catch (_) { return {}; } };
+const setDone = (o) => { try { localStorage.setItem(doneKey(), JSON.stringify(o)); } catch (_) {} };
+async function loadWork() {
+  const box = $('#w-out'); box.innerHTML = '<div class="card" id="w-prog">Įkeliamos prekės…</div>';
+  try {
+    const [all, cats] = await Promise.all([getAll(W.st, (n, t) => { const el = $('#w-prog'); if (el) el.textContent = `Įkeliamos prekės… ${n} iš ${t}`; }), getCats(W.st)]);
+    W.rows = all.filter(p => !p.isGiftCard).map(p => {
+      const A = analyzeProduct(p, W.st, cats, null);
+      const items = A.items.filter(i => i.lvl === 'err' || i.lvl === 'warn').sort((a, b) => (a.lvl === 'err' ? 0 : 1) - (b.lvl === 'err' ? 0 : 1));
+      return { p, type: A.type, items, err: cnt(items, 'err'), warn: cnt(items, 'warn'), codes: [...new Set(items.map(i => codeOf(i.t + ' ' + (i.s || ''))))] };
+    });
+    W.rows.sort((a, b) => b.err - a.err || b.warn - a.warn);
+    renderWork();
+  } catch (e) { box.innerHTML = `<div class="msg">Nepavyko įkelti (${esc(e.message)}).</div>`; }
+}
+function renderWork() {
+  const done = getDone(), codes = {};
+  W.rows.forEach(r => r.codes.forEach(c => codes[c] = (codes[c] || 0) + 1));
+  const withErr = W.rows.filter(r => r.err || r.warn), doneN = withErr.filter(r => done[r.p.id]).length;
+  let rows = W.rows.filter(r => (!W.fType || r.type === W.fType) && (!W.fIssue || r.codes.includes(W.fIssue)) && (!W.q || norm(r.p.name).includes(norm(W.q))) && (W.showDone || !done[r.p.id]));
+  const S = STORES[W.st];
+  $('#w-out').innerHTML = `<div class="card"><div class="prog"><div style="width:${withErr.length ? Math.round(doneN / withErr.length * 100) : 0}%"></div></div>
+    <p class="meta" style="margin:6px 0 12px">Pataisyta ${doneN} iš ${withErr.length} prekių su pastabomis · iš viso ${W.rows.length} prekių</p>
+    <div class="row">
+      <select id="w-type"><option value="">Visi tipai</option>${Object.entries(TYPE_LT).filter(([k]) => k !== 'gift').map(([k, v]) => `<option value="${k}"${W.fType === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      <select id="w-issue" style="flex:1 1 240px"><option value="">Visos pastabos</option>${Object.entries(codes).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<option value="${esc(c)}"${W.fIssue === c ? ' selected' : ''}>${esc(c)} (${n})</option>`).join('')}</select>
+      <input type="text" id="w-q" placeholder="Ieškoti pavadinime" value="${esc(W.q)}" style="flex:1 1 200px">
+      <label class="ck"><input type="checkbox" id="w-done"${W.showDone ? ' checked' : ''}> Rodyti pataisytas</label>
+    </div></div>
+    <div class="card wl">${rows.length ? rows.slice(0, 300).map(r => `<div class="wr${done[r.p.id] ? ' isdone' : ''}">
+      <label class="ck wck" title="Pataisyta"><input type="checkbox" data-done="${r.p.id}"${done[r.p.id] ? ' checked' : ''}><span class="sr">Pataisyta</span></label>
+      ${r.p.thumbnailUrl ? `<img src="${esc(r.p.thumbnailUrl)}" alt="" loading="lazy">` : '<span class="pv-ph wimg"></span>'}
+      <div class="wi"><b>${esc(r.p.name)}</b><small>${esc(TYPE_LT[r.type] || '')} · ${r.err ? `<span class="t-err">${r.err} taisyti</span>` : ''}${r.err && r.warn ? ' · ' : ''}${r.warn ? `<span class="t-warn">${r.warn} patikrinti</span>` : ''}${!r.err && !r.warn ? '<span class="t-ok">tvarkinga</span>' : ''}</small>
+        <small class="wiss">${esc(r.items.filter(i => !W.fIssue || codeOf(i.t + ' ' + (i.s || '')) === W.fIssue).slice(0, 3).map(i => i.t).join(' · '))}</small></div>
+      <div class="wb"><button type="button" class="ghost sm" data-chk="${r.p.id}">Tikrinti</button><a class="btnl sm" href="https://my.ecwid.com/store/${S.sid}#product:id=${r.p.id}&mode=edit" target="_blank" rel="noopener">Ecwid'e</a></div>
+    </div>`).join('') : '<p class="hint">Nieko nerasta.</p>'}${rows.length > 300 ? `<p class="hint">Rodomos pirmos 300 iš ${rows.length} – susiaurinkite filtrą.</p>` : ''}</div>`;
+  $('#w-type').addEventListener('change', e => { W.fType = e.target.value; renderWork(); });
+  $('#w-issue').addEventListener('change', e => { W.fIssue = e.target.value; renderWork(); });
+  $('#w-q').addEventListener('change', e => { W.q = e.target.value; renderWork(); });
+  $('#w-done').addEventListener('change', e => { W.showDone = e.target.checked; renderWork(); });
+  document.querySelectorAll('[data-done]').forEach(el => el.addEventListener('change', () => { const o = getDone(); if (el.checked) o[el.dataset.done] = Date.now(); else delete o[el.dataset.done]; setDone(o); renderWork(); }));
+  document.querySelectorAll('[data-chk]').forEach(el => el.addEventListener('click', () => {
+    $('#u').value = `https://my.ecwid.com/store/${S.sid}#product:id=${el.dataset.chk}&mode=edit`; $('#st').value = W.st; go('tikrinti'); runLink(); scrollTo(0, 0);
+  }));
+}
+
+// ================= žymelė =================
+function renderBookmark() {
+  const base = location.href.split(/[?#]/)[0];
+  const code = `javascript:(function(){window.open('${base}?u='+encodeURIComponent(location.href)+'#tikrinti','_blank')})();`;
+  $('#bm-link').setAttribute('href', code);
+  $('#bm-code').textContent = code;
+  $('#bm-cp').onclick = () => copyText(code, $('#bm-cpm'));
+}
+
+// ================= maršrutai =================
+const VIEWS = ['tikrinti', 'kurti', 'sarasas', 'zymele'];
+function go(v) {
+  if (!VIEWS.includes(v)) v = 'tikrinti';
+  VIEWS.forEach(x => { $('#v-' + x).classList.toggle('hidden', x !== v); $('#t-' + x).classList.toggle('on', x === v); $('#t-' + x).setAttribute('aria-current', x === v ? 'page' : 'false'); });
+  if (location.hash !== '#' + v) { try { history.replaceState(null, '', location.pathname + location.search + '#' + v); } catch (_) {} }
+  if (v === 'kurti' && !$('#b-form').innerHTML) builderRender(true);
+  if (v === 'zymele') renderBookmark();
+}
+VIEWS.forEach(v => $('#t-' + v).addEventListener('click', (e) => { e.preventDefault(); go(v); }));
+window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+$('#f').addEventListener('submit', (e) => { e.preventDefault(); runLink(); });
+$('#pb').addEventListener('click', runPaste);
+$('#w-load').addEventListener('click', () => { W.st = $('#w-st').value; W.fIssue = ''; loadWork(); });
+const q0 = new URLSearchParams(location.search).get('u');
+go(q0 ? 'tikrinti' : location.hash.slice(1));
+if (q0) { $('#u').value = q0; runLink(); }
+window.__chk = { parseLink, analyzeDesc, analyzeProduct, fixedHtml, toLines, typeOf, B, W, builderRender, loadSpecies };
+$('#b-cp').addEventListener('click', () => copyRich($('#b-out'), $('#b-cpm')));
+
+}
+</script>
+</body>
+</html>
