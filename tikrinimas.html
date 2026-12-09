@@ -273,7 +273,7 @@ const D = {
     headSyn: { 'pflegehinweise':'care','im preis enthalten':'incl','im preis inbegriffen':'incl','maße':'dims','produktdetails':'skip' },
     factSyn: { 'höhe':'h','topfgröße':'pot','topfdurchmesser':'pot' },
     dimK: [['läng','Länge'],['lang','Länge'],['breit','Breite'],['höh','Höhe'],['topfhöh','Höhe'],['durchm','Durchmesser'],['tief','Tiefe']],
-    uniq: 'Der Bonsai ist ein Unikat und sieht genau so aus wie auf dem Foto.', uniqRe: /ist ein Unikat|einzigartig und sieht genau|sieht genau ?so aus wie auf dem Foto|erhalten genau (diesen|den abgebildeten)/i,
+    uniq: 'Der Bonsai ist ein Unikat und sieht genauso aus wie auf dem Foto.', uniqRe: /ist ein Unikat|einzigartig und sieht genau|sieht genau ?so aus wie auf dem Foto|erhalten genau (diesen|den abgebildeten)/i,
     discRe: /(leicht|geringfügig) (vom|von dem)|kann .{0,80}abweichen/i, noteText: 'Der Bonsai kann hinsichtlich Astform, Blattanordnung und Blattdichte leicht vom Foto abweichen.',
     delRe: /lieferung|versand|zustellung/i, decimal: ',', q: ['„', '“'],
     inclP: ['Bonsai-Baum im Keramiktopf', 'Bonsai-Baum im Kunststofftopf', 'Untersetzer'], loc: ['Gartenbonsai', 'Zimmerbonsai', 'Bonsai'], flowerL: 'Blühend', japanL: 'Aus Japan' },
@@ -369,6 +369,12 @@ function elmOfName(n, st) {
   return jp ? 'jp' : cn ? 'cn' : null;
 }
 function elmInText(txt, st) { const R = ELM[st] || ELM.lt, o = new Set(); if (R.cn.test(txt)) o.add('cn'); if (R.jp.test(txt)) o.add('jp'); return o; }
+// Išimtis: „Pristatymas neįskaičiuotas.“ – paliekama (didelėms prekėms, kurių pristatymas mokamas atskirai)
+const NODELIV = {
+  lt: { t: 'Pristatymas neįskaičiuotas.', re: /^pristatymas\s+(?:į\s+kainą\s+)?(?:yra\s+)?neįskaičiuotas(?:\s+į\s+kainą)?\.?$/i },
+  pl: { t: 'Dostawa nie jest wliczona w cenę.', re: /^(?:koszt\s+)?dostaw\S*\s+(?:nie\s+jest\s+|nie\s+)wliczon\S*(?:\s+w\s+cenę)?\.?$/i },
+  de: { t: 'Versand ist nicht im Preis enthalten.', re: /^(?:der\s+)?versand\s+(?:ist\s+)?nicht\s+(?:im\s+preis\s+)?(?:enthalten|inbegriffen)\.?$/i },
+};
 function analyzeDesc(html, lg, type, qty, unlimited) {
   const d = D[lg], L = toLines(html), out = [], add = (lvl, t, s) => out.push({ area: 'General → Aprašymas', lvl, t, s });
   const R = { about: [], care: [], facts: {}, incl: [], imp: [], lost: [], dims: [], use: [], uniq: false, disc: null, note: null, delivery: [], headings: {}, careLoose: false };
@@ -412,6 +418,7 @@ function analyzeDesc(html, lg, type, qty, unlimited) {
     if (nm) { R.note = nm[1]; R.noteIdx = idx; continue; }
     if (d.uniqRe.test(t)) { R.uniq = true; R.uniqText = t; continue; }
     if (mode !== 'incl' && d.discRe.test(t) && t.length < 260 && !(typeof SX !== 'undefined' && SX[lg].seasonRe.test(t) && !/(šak|gałęz|äst|form)/i.test(t))) { R.disc = { t, first: R.about.length === 0, idx }; continue; }
+    if (NODELIV[lg] && NODELIV[lg].re.test(t)) { R.noDeliv = true; continue; }
     if (d.delRe.test(t) && (mode === 'incl' || /\d\s*[-–]\s*\d|nemokam|darmow|kostenlos|gratis/i.test(t))) { R.delivery.push(t); continue; }
     if (mode === 'about') {
       const ck = t.match(/^([^:]{2,25}):\s*(.+)$/);
@@ -516,6 +523,7 @@ function analyzeDesc(html, lg, type, qty, unlimited) {
   if (R.imp.join(' ').split(/[.!?](\s|$)/).filter(x => x && x.trim().length > 3).length > 4) add('warn', `„${d.imp}:“ – per ilgas`, 'Sutrumpinkite iki 2–3 sakinių.');
   if (EMOJI.test(html)) add('warn', 'Aprašyme yra emoji', 'Ištrinkite – aprašyme jų nenaudojame.');
   if (typeof langOf !== 'undefined') { const lgx = langOf(L.join(' ')); if (lgx && lgx !== lg) add('err', `Aprašymas parašytas ${({ lt: 'lietuviškai', pl: 'lenkiškai', de: 'vokiškai' })[lgx]}`, 'Šioje parduotuvėje aprašymas turi būti jos kalba.'); }
+  if (/•/.test(String(html || '').replace(/<[^>]+>/g, ''))) add('err', 'Sąrašas parašytas ranka („•“)', 'Ištrinkite „•“, pažymėkite eilutes ir spauskite Ecwid sąrašo mygtuką – tada tai bus tikras sąrašas.');
   if (/style\s*=\s*"[^"]*(color|font-size|font-family|background)|<font/i.test(html)) add('warn', 'Svetimas formatavimas (spalvos ar šriftai)', 'Tekstą iš kitur įklijuokite be formatavimo: ⌥⇧⌘V.');
   const glue = L.join(' ').match(/[a-ząčęėįšųūžäöüßłńóśźżć]{2}[.!?][A-ZĄČĘĖĮŠŲŪŽÄÖÜŁŚŹŻĆ][a-ząčęėįšųūž]/);
   if (glue) add('warn', 'Sulipę sakiniai', `Po taško trūksta tarpo: „…${glue[0]}…“`);
@@ -537,6 +545,7 @@ function fixedHtml(R, lg, type, qty) {
   if (R.facts.term) p.push(`<p>${E(d.term)}: ${E(R.facts.term)}</p>`);
   const incl = R.incl.filter(i => !d.delRe.test(i));
   if (incl.length) p.push(`<p><strong>${E(d.incl)}:</strong></p><ul>${incl.map(i => `<li>${E(i)}</li>`).join('')}</ul>`);
+  if (R.noDeliv) p.push(`<p>${E(NODELIV[lg].t)}</p>`);
   const imp = [...R.imp, ...R.lost];
   if (imp.length) p.push(`<p><strong>${E(d.imp)}:</strong></p>${imp.map(i => `<p>${E(i)}</p>`).join('')}`);
   if (type === 'tree' && !keepUniq) {
@@ -569,6 +578,7 @@ function analyzeProduct(p, st, cats, rel) {
   // Name
   const n = p.name || '';
   if (EMOJI.test(n)) add(AREAS[0], 'err', 'Pavadinime yra emoji', 'Ištrinkite emoji ir vėliavėles.');
+  if (/[\u200B-\u200D\u2060\uFEFF]/.test(n)) add(AREAS[0], 'err', 'Pavadinime yra nematomas simbolis', 'Ištrinkite pavadinimą ir parašykite jį iš naujo (dažnai atsiranda kopijuojant).');
   if (/,,|''|"/.test(n)) add(AREAS[0], 'err', 'Kabutės ,,…\'\' arba "…"', st === 'pl' ? 'Rašykite „…”.' : 'Rašykite „…“.');
   if (/\s{2,}/.test(n)) add(AREAS[0], 'warn', 'Dvigubas tarpas pavadinime');
   if (n.length > 70) add(AREAS[0], 'warn', `Pavadinimas ilgas (${n.length} simb.)`, 'Rekomenduojama iki ~60.');
@@ -771,6 +781,7 @@ function parseSuggest(html, st, type, name) {
     if (DELIV.test(t) || /^\(?\d\s*[-–]\s*\d\s*d\.?\s*d\.?\)?$/i.test(t)) {
       const keep = [];
       splitSentences(t).forEach(s => {
+        if (NODELIV[st] && NODELIV[st].re.test(s.trim())) { M.noDeliv = true; return; }
         if (DELIV.test(s) || /neįskaičiuot/i.test(s)) { const m = s.match(/(\d)\s*[-–]\s*(\d)/); if (m) M.term.push([m[1], m[2]]); M.deliv = (M.deliv || 0) + 1; }
         else keep.push(s);
       });
@@ -944,7 +955,7 @@ function suggestDesc(html, st, type, o = {}) {
   if (type === 'gift') return { html: html || '', notes, todo, M: null };
   const M = parseSuggest(html || '', st, type, name);
   const lg = langOf(toLines(html || '').join(' ')); if (lg && lg !== st) todo.unshift(`Aprašymas parašytas ${({ lt: 'lietuviškai', pl: 'lenkiškai', de: 'vokiškai' })[lg]} – reikia ${({ lt: 'lietuviško', pl: 'lenkiško', de: 'vokiško' })[st]} teksto`);
-  const S = { about: M.about.slice(), care: [], extra: [] };
+  const S = { about: M.about.slice(), care: [], extra: [], noDeliv: !!M.noDeliv };
   const code = nameCode(name);
   if (type === 'tree') {
     S.care = mergeCare(M.care, st);
@@ -1084,9 +1095,11 @@ const TIDY_ABBR = /^(inkl|evtl|godz|maks|max|min|bzw|usw|etc|resp|tzw|np|pvz|api
 function tidyText(t, st, fx) {
   const lo = 'a-ząčęėįšųūžäöüßłśźżćńó', up = 'A-ZĄČĘĖĮŠŲŪŽÄÖÜŁŚŹŻĆŃÓ';
   const rep = (re, f, kind) => { const n = t.replace(re, f); if (n !== t) { fx.add(kind); t = n; } };
+  rep(/[\u200B-\u200D\u2060\uFEFF]/g, '', 'nematomi simboliai');
   rep(/(?<!\.)\.\.(?!\.)/g, '.', 'du taškai');
   rep(/,,([^',]{1,80}?)''/g, (m, a) => (st === 'pl' ? `„${a}”` : `„${a}“`), 'kabutės');
   rep(/(^|[\s(])"([^"\n]{1,80}?)"(?=$|[\s.,;:!?)])/g, (m, a, b) => a + (st === 'pl' ? `„${b}”` : `„${b}“`), 'kabutės');
+  rep(/(^|[\s(])[‘'`]([^‘’'`\n]{1,40}?)[’'`](?=$|[\s.,;:!?)–-])/g, (m, a, b) => a + (st === 'pl' ? `„${b}”` : `„${b}“`), 'kabutės');
   rep(/ +([,.;:!?)])/g, '$1', 'tarpai prieš skyrybos ženklus');
   rep(/\( +/g, '(', 'tarpai prieš skyrybos ženklus');
   rep(new RegExp(`,(?=[${up}${lo}])`, 'g'), ', ', 'tarpas po kablelio');
@@ -1113,11 +1126,13 @@ function renderSuggest(S, st, type) {
     if (S.h) p.push(`<p>${E(d.h)}: ${E(S.h)}</p>`); if (S.pot) p.push(`<p>${E(S.potLab && S.potLab !== 'len' ? d.potAlt[S.potLab] : d.pot)}: ${E(S.pot)}</p>`);
     if (S.term) p.push(`<p>${E(d.term)}: ${E(S.term)}</p>`);
     if (S.incl.length) p.push(`<p><strong>${E(d.incl)}:</strong></p>${ul(S.incl.map(E))}`);
+    if (S.noDeliv) p.push(`<p>${E(NODELIV[st].t)}</p>`);
     if (S.imp.length) p.push(`<p><strong>${E(d.imp)}:</strong></p>${S.imp.map(i => `<p>${E(i)}</p>`).join('')}`);
     if (!S.uniq) p.push(`<p>${E(d.note)}: ${E(S.note)}</p>`);
     return p.join('');
   }
   if ((type === 'care' || type === 'tool' || type === 'other') && (S.incl || []).length) p.push(`<p><strong>${E(d.incl)}:</strong></p>${ul(S.incl.map(E))}`);
+  if (type !== 'tree' && S.noDeliv) p.push(`<p>${E(NODELIV[st].t)}</p>`);
   if (type === 'care') {
     if (S.fit) p.push(`<p>${E(d.fit)}: ${E(S.fit)}</p>`); if (S.qty) p.push(`<p>${E(d.qty)}: ${E(S.qty)}</p>`);
     if (S.use.length) p.push(`<p><strong>${E(d.use)}:</strong></p>${ul(S.use.map(E))}`);
