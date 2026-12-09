@@ -349,6 +349,9 @@ function dimKey(d, raw) {
   for (const [p, n] of d.dimK) { const q = norm(p); if (k.startsWith(q) || k.includes(' ' + q) || (d === D.de && k.includes(q))) return n; }
   return null;
 }
+// „Maksimalus plotis tarp ašmenų atidarius“ – žodžiai, kurie keičia matmens prasmę → paliekam visą pavadinimą
+const DIM_QUAL = /(maksimal|minimal|\btarp\b|atidar|asmen|gelezt|rankeno|pjovim|darbin|miedzy|otwar|ostrz|rekojes|ciecia|robocz|\bmax|maxim|minim|zwischen|offn|klinge|schneid|griff|arbeits)/;
+function dimQualified(d, lab) { const t = norm(lab); return !/,/.test(lab) && DIM_QUAL.test(t); }
 function analyzeDesc(html, lg, type, qty, unlimited) {
   const d = D[lg], L = toLines(html), out = [], add = (lvl, t, s) => out.push({ area: 'General → Aprašymas', lvl, t, s });
   const R = { about: [], care: [], facts: {}, incl: [], imp: [], lost: [], dims: [], use: [], uniq: false, disc: null, note: null, delivery: [], headings: {}, careLoose: false };
@@ -476,7 +479,7 @@ function analyzeDesc(html, lg, type, qty, unlimited) {
       else add(type === 'pot' ? 'err' : 'warn', `Nėra „${d.dims}:“ su sąrašu`, `Matmenis surašykite sąrašu po antrašte „${d.dims}:“: ${[...new Set(d.dimK.map(x => x[1]))].join(', ')}.`);
     } else {
       R.dimsFound = R.dims.map(x => { const m = x.match(/^([^:]+):\s*(.+)$/); return m ? [dimKey(d, m[1]) || m[1].trim(), normCm(m[2], d), m[1].trim()] : null; }).filter(Boolean);
-      R.dimsFound.forEach((f, i) => { if (f[2] && f[2] !== f[0] && !R.dimsFound.slice(0, i).some(g => g[2] === f[0])) add('err', `Matmuo „${f[2]}“ → „${f[0]}“`, 'Kodas atpažįsta tik tikslius žodžius.'); });
+      R.dimsFound.forEach((f, i) => { if (f[2] && f[2] !== f[0] && !dimQualified(d, f[2]) && !R.dimsFound.slice(0, i).some(g => g[2] === f[0])) add('err', `Matmuo „${f[2]}“ → „${f[0]}“`, 'Kodas atpažįsta tik tikslius žodžius.'); });
       R.dimsFound = R.dimsFound.filter((f, i) => !R.dimsFound.slice(0, i).some(g => g[0] === f[0]));
       if (R.dimsPlain) add('err', 'Matmenys ne sąraše', 'Pažymėkite juos ir spauskite sąrašo mygtuką (•).');
       if (!out.some(o => o.lvl === 'err' && /Matm|matm/.test(o.t))) add('ok', `„${d.dims}:“ – ${pl(R.dimsFound.length, ['matmuo', 'matmenys', 'matmenų'])}`);
@@ -725,7 +728,9 @@ function dimParse(st, t, type) { // „Ilgis: 24 cm“, „Długość 24,5 cm“
   if (lab.split(/\s+/).length > 6) return null;
   const k = dimKey(d, lab) || (/(dyd|size|rozmiar|größe)/i.test(lab) && type !== 'pot' ? d.dimK[0][1] : null);
   if (!k) return null;
-  return { k, v: normCm(m[2].replace(/\.$/, ''), d), lab, bottom: /(apač|dołu|dolu|unten|boden)/i.test(lab), inner: /(vidaus|wewn|innen)/i.test(lab) };
+  const v = normCm(m[2].replace(/\.$/, ''), d);
+  if (dimQualified(d, lab)) return { k: lab.charAt(0).toLocaleUpperCase() + lab.slice(1), v, lab, other: true };
+  return { k, v, lab, bottom: /(apač|dołu|dolu|unten|boden)/i.test(lab), inner: /(vidaus|wewn|innen)/i.test(lab) };
 }
 function nameCode(name) { const m = String(name || '').match(/\bP\s?(\d{2,3})(?!\d)|(\d{2,3})\s*cm\s*(?:vazon|topf|doniczc)/i); return m ? (m[1] || m[2]) : null; }
 
@@ -991,6 +996,10 @@ function suggestDesc(html, st, type, o = {}) {
           notes.push(`${d.dimK[0][1]} ${uniq[0]} – iš ${all.length && S.about.join(' ').includes(uniq[0]) ? 'aprašymo' : 'pavadinimo ar aprašymo'}. Jei tai ne ilgis – pakeiskite žodį.`);
         }
       }
+      if (type === 'tool' && S.dims.length && !S.dims.some(z => z[0] === d.dimK[0][1])) {
+        const nl = name.match(/(\d{2,4}(?:[.,]\d)?)\s*(mm|cm)\b/i);
+        if (nl) { const v = normCm(nl[1] + ' ' + nl[2].toLowerCase(), d); if (!S.dims.some(z => z[1] === v)) { S.dims.push([d.dimK[0][1], v]); notes.push(`${d.dimK[0][1]} ${v} – iš pavadinimo.`); } }
+      }
       S.dims = S.dims.map((z, i) => [z, i]).sort((a, b) => (rank(a[0][0]) - rank(b[0][0])) || (a[1] - b[1])).map(z => z[0]);
       if (type === 'pot' && !S.dims.length) todo.push(`${d.dims} – ${[...new Set(d.dimK.map(z => z[1]))].slice(0, 3).join(', ')} (išorė, viršuje)`);
       if (type === 'pot') { S.incl = M.incl.filter(i => !DELIV.test(i)); if (!S.incl.length && x.saucerWith.test(name)) { S.incl = [x.saucerItem]; notes.push(`„${x.saucerItem}“ įrašyta pagal pavadinimą.`); } }
@@ -999,7 +1008,8 @@ function suggestDesc(html, st, type, o = {}) {
       S.use = M.use; S.mat = M.mat;
       if (!S.mat) {
         const txt = [name, ...S.about.filter(a => typeof a === 'string')].join(' ');
-        for (const [re, val] of x.mat) { const m = txt.match(re); if (m) { const before = txt.slice(Math.max(0, m.index - 25), m.index); if (x.caseRe.test(before + m[0])) continue; S.mat = val; notes.push(`${d.mat}: ${val} – atpažinta iš teksto.`); break; } }
+        for (const [re, val] of x.mat) { const m = txt.match(re); if (m) { const before = txt.slice(Math.max(0, m.index - 25), m.index); if (x.caseRe.test(before + m[0])) continue; S.mat = val; notes.push(`${d.mat}: ${val} – atpažinta iš teksto.`);
+          S.about = S.about.filter(a => !(typeof a === 'string' && a.replace(/[.!]$/, '').split(/\s+/).length <= 4 && re.test(a))); break; } }
       }
     }
     if (!S.about.filter(a => typeof a === 'string').length) {
