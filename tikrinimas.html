@@ -635,7 +635,11 @@ function analyzeProduct(p, st, cats, rel) {
   // shipping
   if (p.isShippingRequired === false) add(AREAS[9], 'err', 'Išjungta „Requires shipping or pickup“', 'Įjunkite – kitaip krepšelyje gali nebūti pristatymo.');
   else add(AREAS[9], 'ok', 'Requires shipping – įjungta');
-  if (p.hasFreeShipping) add(AREAS[9], 'err', 'Free shipping šiai prekei', 'Free shipping nenaudojame: Shipping & Pickup → „Use your store\'s shipping methods“. „Requires shipping or pickup“ turi likti įjungtas.');
+  // Free shipping – tik kai pačiai prekei nustatytas atskiras pristatymas. PL ir DE nemokamas pristatymas įjungtas visai parduotuvei
+  // (Ecwid tada visoms prekėms rodo hasFreeShipping) – tai ne klaida.
+  const shT = (p.shipping || {}).type;
+  if (shT === 'FREE_SHIPPING' || (shT === 'SELECTED_METHODS' && p.hasFreeShipping) || (!shT && p.hasFreeShipping && st === 'lt'))
+    add(AREAS[9], 'err', 'Free shipping šiai prekei', 'Free shipping nenaudojame: Shipping & Pickup → pažymėkite „Use your store\'s shipping methods“. „Requires shipping or pickup“ NEIŠJUNKITE – jis turi likti įjungtas.');
   // related
   const ids = ((p.relatedProducts || {}).productIds) || [];
   if (rel) {
@@ -1246,7 +1250,7 @@ async function apiAll(st, query, onProgress) {
 }
 const getCats = (st) => cached('cats' + st, () => api(st, 'categories?limit=100&responseFields=total,items(id,name,parentId,enabled)').then(r => r.items || []));
 const catName = (cats, id) => (cats.find(c => c.id === id) || {}).name || '';
-const LISTF = 'items(id,name,sku,price,compareToPrice,quantity,unlimited,categoryIds,defaultCategoryId,description,ribbon,isShippingRequired,hasFreeShipping,weight,options,relatedProducts,thumbnailUrl,isGiftCard,media(images(image160pxUrl)))';
+const LISTF = 'items(id,name,sku,price,compareToPrice,quantity,unlimited,categoryIds,defaultCategoryId,description,ribbon,isShippingRequired,hasFreeShipping,shipping,weight,options,relatedProducts,thumbnailUrl,isGiftCard,media(images(image160pxUrl)))';
 const getAll = (st, onP) => cached('all' + st, () => apiAll(st, `products?enabled=true&responseFields=total,count,${LISTF}`, onP));
 const getCatProducts = (st, cid) => cached(`cp${st}_${cid}`, () => apiAll(st, `products?category=${cid}&enabled=true&responseFields=total,count,items(id,name,sku,price,quantity,unlimited,inStock,thumbnailUrl,description,categoryIds)`));
 
@@ -1483,9 +1487,22 @@ function bindFixed() {
   const b = $('#cp'); if (b) b.addEventListener('click', () => copyRich($('#fx'), $('#cpm')));
   document.querySelectorAll('[data-cpk]').forEach(x => x.addEventListener('click', () => copyRich($('#sk' + x.dataset.cpk), $('#cpm' + x.dataset.cpk))));
 }
+// PL ir DE parduotuvių nuorodose prekės numerio nėra (pvz., mojbonsai.pl/products/ficus-bonsai-p20-s) – prekė randama pagal nuorodą
+const getUrls = (st) => cached('urls' + st, () => apiAll(st, 'products?enabled=true&responseFields=total,count,items(id,url)'));
+const pathOf = (u) => { let x = String(u || '').trim().replace(/^https?:\/\/[^/]+/i, '').split(/[?#]/)[0].replace(/\/+$/, ''); try { x = decodeURIComponent(x); } catch (_) {} return x.toLowerCase(); };
+async function idFromUrl(st, raw) {
+  const path = pathOf(raw); if (path.indexOf('/products/') < 0) return null;
+  const hit = (await getUrls(st)).find(x => pathOf(x.url) === path);
+  return hit ? String(hit.id) : null;
+}
 async function runLink() {
-  const raw = $('#u').value; const { store, id, guessed } = parseLink(raw, $('#st').value); const o = $('#out');
-  if (!id) { o.innerHTML = '<div class="msg">Nuorodoje neradau prekės numerio. Įklijuokite nuorodą iš Ecwid (su „id=…“) arba iš parduotuvės (su „-p…“).</div>'; return; }
+  const raw = $('#u').value; let { store, id, guessed } = parseLink(raw, $('#st').value); const o = $('#out');
+  if (!id && /\/products\//.test(raw)) {
+    o.innerHTML = '<div class="card">Ieškoma prekės pagal nuorodą…</div>';
+    try { id = await idFromUrl(store, raw); } catch (_) {}
+    if (!id) { o.innerHTML = '<div class="msg">Pagal šią nuorodą prekės neradau. Ji gali būti išjungta (Ecwid išjungtų prekių neatiduoda) arba nuoroda nepilna. Pabandykite nuorodą iš Ecwid administravimo (su „id=…“).</div>'; return; }
+  }
+  if (!id) { o.innerHTML = '<div class="msg">Nuorodoje neradau prekės. Įklijuokite prekės nuorodą iš parduotuvės arba iš Ecwid (su „id=…“).</div>'; return; }
   o.innerHTML = '<div class="card">Tikrinama…</div>';
   try {
     const [p, cats] = await Promise.all([api(store, `products/${id}`), getCats(store)]);
